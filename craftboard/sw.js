@@ -11,7 +11,7 @@
 // refreshed from the network first when online, so there's no manual "bump the
 // cache version" step required to avoid serving a stale app shell.
 
-const CACHE_NAME = 'craftboard-shell-v1';
+const CACHE_NAME = 'craftboard-shell-v2';
 const SHELL_ASSETS = ['./craftboard.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

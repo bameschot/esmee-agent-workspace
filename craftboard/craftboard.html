@@ -1,0 +1,1538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Craftboard</title>
+<meta name="description" content="All your creative projects and ideas in one place.">
+<meta name="theme-color" content="#b8466e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#faf6f1; --surface:#ffffff; --surface2:#f3ece4; --text:#2b2228; --muted:#7a6d74;
+  --border:#e7ddd3; --accent:#b8466e; --accent-soft:#f6e1ea; --on-accent:#ffffff;
+  --good:#2f9e6e; --warn:#c97a10; --bad:#cf3f36; --gold:#e0a21b;
+  --shadow:0 1px 2px rgba(60,30,40,.06),0 4px 14px rgba(60,30,40,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#18141a; --surface:#231e25; --surface2:#2e2830; --text:#f3ecf0; --muted:#a99ba4;
+    --border:#3a3239; --accent:#e27aa0; --accent-soft:#3d2531; --on-accent:#1c1118;
+    --good:#4cc493; --warn:#e8a64a; --bad:#ef6a60; --gold:#f2c04b; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#18141a; --surface:#231e25; --surface2:#2e2830; --text:#f3ecf0; --muted:#a99ba4;
+  --border:#3a3239; --accent:#e27aa0; --accent-soft:#3d2531; --on-accent:#1c1118;
+  --good:#4cc493; --warn:#e8a64a; --bad:#ef6a60; --gold:#f2c04b; --shadow:none;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;}
+body{
+  background:var(--bg); color:var(--text);
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-tap-highlight-color:transparent; overscroll-behavior-y:contain;
+}
+button,input,select,textarea{font:inherit;color:inherit;}
+button{cursor:pointer;}
+input,select,textarea{
+  background:var(--surface); border:1px solid var(--border); border-radius:10px;
+  padding:10px 12px; width:100%; min-height:44px;
+}
+textarea{resize:vertical; min-height:90px;}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent); outline-offset:-1px; border-color:transparent;}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--accent);flex:none;margin:0;}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--accent);}
+input[type=color]{padding:2px;width:44px;flex:none;}
+a{color:var(--accent);}
+.hidden{display:none !important;}
+
+/* ---------- top bar & nav ---------- */
+header.top{
+  position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px; background:var(--bg);
+}
+header.top .logo{width:34px;height:34px;border-radius:10px;overflow:hidden;flex:none;}
+header.top h1{font-size:1.25rem;margin:0;flex:1;letter-spacing:.01em;}
+.levelpill{
+  display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:6px 12px;
+  background:var(--accent-soft); color:var(--text); font-size:.85rem; font-weight:600;
+}
+main{padding:0 16px calc(110px + env(safe-area-inset-bottom)); max-width:760px; margin:0 auto;}
+nav.tabs{
+  position:fixed; left:0; right:0; bottom:0; z-index:6; display:flex;
+  background:var(--surface); border-top:1px solid var(--border);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+nav.tabs button{
+  flex:1; border:0; background:none; padding:8px 0 10px; display:flex; flex-direction:column;
+  align-items:center; gap:2px; font-size:.72rem; color:var(--muted);
+}
+nav.tabs button svg{width:24px;height:24px;}
+nav.tabs button[aria-current="page"]{color:var(--accent); font-weight:600;}
+.fab{
+  position:fixed; right:18px; bottom:calc(78px + env(safe-area-inset-bottom)); z-index:7;
+  width:58px; height:58px; border-radius:18px; border:0; background:var(--accent); color:var(--on-accent);
+  box-shadow:0 6px 18px rgba(120,40,80,.35); display:grid; place-items:center;
+}
+.fab svg{width:28px;height:28px;}
+
+/* ---------- common bits ---------- */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);}
+.section{padding:16px;margin-bottom:14px;}
+.section h3{margin:0 0 10px;font-size:1rem;}
+.muted{color:var(--muted);}
+.small{font-size:.85rem;}
+.row{display:flex;gap:10px;align-items:center;}
+.row > *{min-width:0;}
+.grow{flex:1;}
+.btn{
+  border:1px solid var(--border); background:var(--surface); border-radius:12px; padding:10px 14px;
+  min-height:44px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
+.btn.danger{color:var(--bad);}
+.btn.danger-solid{background:var(--bad);border-color:var(--bad);color:#fff;}
+.btn.block{width:100%;}
+.iconbtn{
+  border:0;background:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;
+  color:var(--muted); flex:none;
+}
+.iconbtn:active{background:var(--surface2);}
+.iconbtn svg{width:22px;height:22px;}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{
+  flex:none;border:1px solid var(--border);background:var(--surface);border-radius:999px;
+  padding:6px 12px;font-size:.88rem;white-space:nowrap;min-height:36px;
+}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;}
+.wrapchips{flex-wrap:wrap;overflow:visible;}
+.bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;}
+.bar > i{display:block;height:100%;background:var(--accent);border-radius:99px;}
+label.field{display:block;font-size:.82rem;color:var(--muted);margin:0 0 4px;font-weight:600;}
+.empty{text-align:center;padding:40px 16px;}
+.empty .big{font-size:3rem;}
+
+/* ---------- project list ---------- */
+.toolbar{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+.selects{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.selects select{font-size:.88rem;padding:8px 10px;min-height:40px;}
+.group-h{display:flex;align-items:baseline;gap:8px;margin:18px 4px 8px;font-weight:700;}
+.group-h .muted{font-weight:400;font-size:.85rem;}
+.plist{display:flex;flex-direction:column;gap:10px;}
+.pcard{
+  display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:10px;
+  border-left:5px solid var(--dc,var(--accent));
+}
+.pcard .thumb{
+  width:58px;height:58px;border-radius:12px;flex:none;background:var(--surface2);
+  display:grid;place-items:center;font-size:1.7rem;overflow:hidden;
+}
+.pcard .thumb img{width:100%;height:100%;object-fit:cover;}
+.pcard .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
+.pcard .t{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pcard .meta{font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.badge{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--surface2);white-space:nowrap;}
+.badge.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad);}
+.badge.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn);}
+.badge.good{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good);}
+
+/* ---------- project sheet ---------- */
+.sheet{
+  position:fixed; inset:0; z-index:20; background:var(--bg); overflow-y:auto;
+  transform:translateY(100%); visibility:hidden; transition:transform .22s ease, visibility 0s linear .22s;
+}
+.sheet.open{transform:none;visibility:visible;transition:transform .22s ease;}
+.sheet-head{
+  position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;background:var(--bg);
+  padding:calc(8px + env(safe-area-inset-top)) 8px 8px;border-bottom:1px solid var(--border);
+}
+.sheet-head .ttl{flex:1;font-weight:700;}
+.sheet-body{padding:14px 16px calc(40px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto;}
+.title-input{font-size:1.3rem;font-weight:700;border:0;background:transparent;padding:6px 2px;}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--surface2);padding:4px;border-radius:12px;}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 2px;font-size:.8rem;min-height:44px;line-height:1.15;}
+.seg button[aria-pressed="true"]{background:var(--surface);box-shadow:var(--shadow);font-weight:700;color:var(--accent);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.listrow{display:flex;align-items:center;gap:8px;padding:4px 0;}
+.listrow input[type=text]{border-color:transparent;background:transparent;padding:8px 6px;min-height:40px;}
+.listrow input[type=text]:focus{background:var(--surface);}
+.listrow.done input[type=text]{text-decoration:line-through;color:var(--muted);}
+.pct{font-size:2rem;font-weight:800;line-height:1;}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.photos .ph{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--surface2);border:0;padding:0;}
+.photos .ph img{width:100%;height:100%;object-fit:cover;display:block;}
+.photos .add{display:grid;place-items:center;border:2px dashed var(--border);color:var(--muted);font-size:.85rem;text-align:center;}
+details.caption summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px;}
+details.caption summary::-webkit-details-marker{display:none;}
+details.caption summary::after{content:"▾";margin-left:auto;color:var(--muted);}
+details.caption[open] summary::after{content:"▴";}
+.preview{background:var(--surface2);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:.9rem;}
+.preview ol,.preview ul{margin:4px 0 8px;padding-left:22px;}
+.tg{margin-bottom:10px;}
+.tg .name{font-size:.82rem;color:var(--muted);font-weight:600;margin-bottom:4px;}
+
+/* ---------- timeline ---------- */
+.gantt-wrap{overflow-x:auto;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border);-webkit-overflow-scrolling:touch;}
+.gantt-wrap svg{display:block;}
+.gantt-wrap text{font-family:inherit;}
+.gbar{cursor:pointer;}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 4px;font-size:.82rem;color:var(--muted);}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.legend i{width:12px;height:12px;border-radius:4px;display:inline-block;}
+
+/* ---------- trophies ---------- */
+.levelcard{padding:18px;background:linear-gradient(135deg,#d9577f,#6c3282);color:#fff;border:0;}
+.levelcard .lv{font-size:.85rem;opacity:.9;}
+.levelcard .name{font-size:1.6rem;font-weight:800;margin:2px 0 10px;}
+.levelcard .bar{background:rgba(255,255,255,.25);}
+.levelcard .bar > i{background:#ffd978;}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.stat{padding:12px;text-align:center;}
+.stat b{display:block;font-size:1.4rem;}
+.stat span{font-size:.75rem;color:var(--muted);}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;}
+.trophy{border:0;padding:0;background:var(--surface);border-radius:14px;overflow:hidden;text-align:left;border:1px solid var(--border);}
+.trophy .img{aspect-ratio:1;background:var(--surface2);display:grid;place-items:center;font-size:2.2rem;}
+.trophy .img img{width:100%;height:100%;object-fit:cover;}
+.trophy .cap{padding:6px 8px;font-size:.78rem;}
+.trophy .cap b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ---------- settings ---------- */
+.setrow{display:flex;align-items:center;gap:8px;padding:6px 0;}
+.setrow input.emoji{width:52px;flex:none;text-align:center;padding:8px 4px;}
+.taggroup{border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:10px;}
+.tagchip{display:inline-flex;align-items:center;gap:2px;background:var(--surface2);border-radius:99px;padding:4px 4px 4px 12px;font-size:.88rem;}
+.tagchip button{border:0;background:none;width:28px;height:28px;border-radius:99px;color:var(--muted);}
+.snap{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border);}
+.snap:first-child{border-top:0;}
+
+/* ---------- modal, toast, viewer ---------- */
+.modal-back{position:fixed;inset:0;z-index:40;background:rgba(20,10,16,.5);display:grid;place-items:center;padding:20px;}
+.modal{width:100%;max-width:420px;padding:20px;max-height:85vh;overflow:auto;}
+.modal h2{margin:0 0 8px;font-size:1.2rem;}
+.modal .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;}
+.celebrate{text-align:center;}
+.celebrate .big{font-size:3.4rem;line-height:1.1;}
+.celebrate .pts{font-size:1.8rem;font-weight:800;color:var(--accent);margin:6px 0;}
+.toast{
+  position:fixed;left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:50;
+  margin:0 auto;max-width:440px;background:#2b2228;color:#fff;border-radius:12px;padding:10px 10px 10px 16px;
+  display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);
+}
+.toast button{border:0;background:none;color:#ffb3cd;font-weight:700;padding:8px;}
+.viewer{position:fixed;inset:0;z-index:45;background:#000;display:flex;flex-direction:column;}
+.viewer img{flex:1;min-height:0;object-fit:contain;width:100%;}
+.viewer .vbar{display:flex;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;}
+.viewer .vbar button{color:#fff;}
+canvas.confetti{position:fixed;inset:0;z-index:60;pointer-events:none;}
+@media (min-width:600px){ .stats{grid-template-columns:repeat(6,1fr);} }
+@media (prefers-reduced-motion: reduce){ .sheet,.sheet.open{transition:none;} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo" aria-hidden="true">
+    <svg viewBox="0 0 512 512" width="34" height="34"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9577f"/><stop offset="1" stop-color="#6c3282"/></linearGradient><radialGradient id="ly" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f29b2e"/></radialGradient></defs><rect width="512" height="512" fill="url(#lg)"/><g transform="translate(40 -6) rotate(-30 300 240)"><rect x="288" y="70" width="26" height="190" rx="13" fill="#3a2547"/><rect x="285" y="252" width="32" height="36" rx="4" fill="#d9dde6"/><path d="M285 288h32c2 44-6 76-16 104-10-28-18-60-16-104z" fill="#fff4e8"/><path d="M287 345h28c-3 20-8 34-14 47-6-13-11-27-14-47z" fill="#3fb7a6"/></g><circle cx="212" cy="300" r="98" fill="url(#ly)"/><path d="M382 104l10 26 26 10-26 10-10 26-10-26-26-10 26-10z" fill="#fff"/></svg>
+  </div>
+  <h1>Craftboard</h1>
+  <button class="levelpill" id="levelPill" type="button" aria-label="Your level"></button>
+</header>
+
+<main id="view"></main>
+
+<button class="fab" id="fab" type="button" aria-label="New project">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+</button>
+
+<nav class="tabs" aria-label="Sections">
+  <button type="button" data-tab="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Projects</button>
+  <button type="button" data-tab="timeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h9M8 12h12M4 18h7"/></svg>Timeline</button>
+  <button type="button" data-tab="trophies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/></svg>Trophies</button>
+  <button type="button" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Settings</button>
+</nav>
+
+<section class="sheet" id="sheet" aria-modal="true" role="dialog" aria-label="Project">
+  <div class="sheet-head">
+    <button class="iconbtn" type="button" data-act="close" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="ttl" id="sheetTitle">Project</div>
+    <button class="iconbtn" type="button" data-act="delete" aria-label="Delete project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+</section>
+
+<input type="file" id="photoInput" accept="image/*" multiple class="hidden">
+<input type="file" id="importInput" accept=".json,application/json,text/plain" class="hidden">
+
+<script>
+'use strict';
+
+/* =====================================================================
+   Helpers
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function toISO(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+const todayISO = () => toISO(new Date());
+function parseISO(s) { if (!s) return null; const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function daysBetween(a, b) { return Math.round((b - a) / 86400000); }
+function fmtDate(iso) {
+  const d = parseISO(iso); if (!d) return '';
+  const opts = { day: 'numeric', month: 'short' };
+  if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+  return d.toLocaleDateString('en-GB', opts);
+}
+function fmtDateTime(ms) {
+  return new Date(ms).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+function mondayOf(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const wd = (x.getDay() + 6) % 7; return addDays(x, -wd); }
+
+/* =====================================================================
+   Storage (IndexedDB): state, photos and snapshots
+   ===================================================================== */
+let dbPromise;
+function db() {
+  return dbPromise ||= new Promise((res, rej) => {
+    const r = indexedDB.open('craftboard', 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      d.createObjectStore('kv');
+      d.createObjectStore('photos');
+      d.createObjectStore('snapshots', { keyPath: 'id' });
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+function idb(store, mode, cb) {
+  return db().then((d) => new Promise((res, rej) => {
+    const t = d.transaction(store, mode);
+    const r = cb(t.objectStore(store));
+    t.oncomplete = () => res(r && 'result' in r ? r.result : undefined);
+    t.onerror = t.onabort = () => rej(t.error);
+  }));
+}
+const kvGet = (k) => idb('kv', 'readonly', (s) => s.get(k));
+const kvSet = (k, v) => idb('kv', 'readwrite', (s) => s.put(v, k));
+const photoGet = (id) => idb('photos', 'readonly', (s) => s.get(id));
+const photoPut = (id, blob) => idb('photos', 'readwrite', (s) => s.put(blob, id));
+const photoDel = (id) => idb('photos', 'readwrite', (s) => s.delete(id));
+const photoKeys = () => idb('photos', 'readonly', (s) => s.getAllKeys());
+const snapAll = () => idb('snapshots', 'readonly', (s) => s.getAll());
+
+const MAX_SNAPSHOTS = 10;
+
+/* =====================================================================
+   Data model
+   ===================================================================== */
+const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
+const STATUS = [
+  { id: 'idea', label: 'Idea', emoji: '💡' },
+  { id: 'planned', label: 'Planned', emoji: '🗓️' },
+  { id: 'active', label: 'In progress', emoji: '🔨' },
+  { id: 'done', label: 'Finished', emoji: '🏆' },
+];
+const statusById = (id) => STATUS.find((s) => s.id === id) || STATUS[0];
+const LEVELS = [
+  [0, 'Beginner'], [50, 'Dabbler'], [150, 'Hobbyist'], [350, 'Maker'], [700, 'Crafter'],
+  [1200, 'Artisan'], [2000, 'Artist'], [3500, 'Master Maker'], [6000, 'Craft Legend'],
+];
+
+function defaultState() {
+  const tg = (name, tags) => ({ id: uid(), name, tags: tags.map((t) => ({ id: uid(), name: t })) });
+  return {
+    version: 1,
+    projects: [],
+    disciplines: [
+      { id: 'painting', name: 'Painting', emoji: '🎨', color: '#e0625a' },
+      { id: 'drawing', name: 'Drawing', emoji: '✏️', color: '#5b7fd6' },
+      { id: 'crochet', name: 'Crocheting', emoji: '🧶', color: '#b8466e' },
+      { id: 'knitting', name: 'Knitting', emoji: '🧣', color: '#8e5bc7' },
+      { id: 'embroidery', name: 'Embroidery', emoji: '🪡', color: '#2f9e8f' },
+      { id: 'puzzling', name: 'Puzzling', emoji: '🧩', color: '#d98a1c' },
+      { id: 'linocut', name: 'Linocutting', emoji: '🪵', color: '#7d6150' },
+      { id: 'sewing', name: 'Sewing', emoji: '🧵', color: '#d1588f' },
+      { id: 'other', name: 'Other', emoji: '✨', color: '#8a7f86' },
+    ],
+    tagGroups: [
+      tg('Occasion', ['Christmas', 'Birthday', 'Easter', 'Spring', 'Summer', 'Autumn', 'Winter']),
+      tg('For whom', ['Myself']),
+      tg('End product', ['Painting', 'Project bag', 'Embroidered pillow', 'Card', 'Blanket']),
+    ],
+    settings: {
+      sizeHours: { XS: 1, S: 3, M: 8, L: 20, XL: 40 },
+      hoursPerWeek: 5,
+      streak: true,
+      celebrate: true,
+      theme: 'auto',
+    },
+    activity: [],
+  };
+}
+function normalizeState(s) {
+  const d = defaultState();
+  const out = Object.assign({}, d, s || {});
+  out.settings = Object.assign({}, d.settings, out.settings || {});
+  out.settings.sizeHours = Object.assign({}, d.settings.sizeHours, out.settings.sizeHours || {});
+  if (!Array.isArray(out.projects)) out.projects = [];
+  if (!Array.isArray(out.disciplines)) out.disciplines = d.disciplines;
+  if (!Array.isArray(out.tagGroups)) out.tagGroups = d.tagGroups;
+  if (!Array.isArray(out.activity)) out.activity = [];
+  out.projects = out.projects.map((p) => Object.assign(blankProject(), p));
+  return out;
+}
+function blankProject() {
+  return {
+    id: uid(), title: '', disciplineId: '', status: 'idea', tags: [], size: 'M',
+    startDate: '', dueDate: '', endDate: '', steps: [], progress: 0, materials: [],
+    link: '', notes: '', photos: [], created: Date.now(), updated: Date.now(),
+  };
+}
+
+let state = defaultState();
+const proj = (id) => state.projects.find((p) => p.id === id);
+const discById = (id) => state.disciplines.find((d) => d.id === id);
+const tagById = (id) => { for (const g of state.tagGroups) { const t = g.tags.find((x) => x.id === id); if (t) return t; } return null; };
+const sizeHours = (size) => Number(state.settings.sizeHours[size]) || 0;
+
+function progressOf(p) {
+  if (p.status === 'done') return 100;
+  if (p.steps.length) return Math.round((p.steps.filter((s) => s.done).length / p.steps.length) * 100);
+  return clamp(Number(p.progress) || 0, 0, 100);
+}
+function pointsFor(p) {
+  const base = Math.max(10, Math.round(sizeHours(p.size) * 10));
+  const early = p.dueDate && p.endDate && p.endDate <= p.dueDate;
+  return { base, bonus: early ? Math.round(base * 0.25) : 0, total: base + (early ? Math.round(base * 0.25) : 0) };
+}
+const totalPoints = () => state.projects.filter((p) => p.status === 'done').reduce((a, p) => a + pointsFor(p).total, 0);
+function levelInfo(pts) {
+  let i = 0;
+  while (i + 1 < LEVELS.length && pts >= LEVELS[i + 1][0]) i++;
+  const cur = LEVELS[i], next = LEVELS[i + 1];
+  return {
+    level: i + 1, name: cur[1], pts, next: next ? next[0] : null, nextName: next ? next[1] : null,
+    pct: next ? ((pts - cur[0]) / (next[0] - cur[0])) * 100 : 100,
+  };
+}
+function logActivity() {
+  const t = todayISO();
+  if (!state.activity.includes(t)) { state.activity.push(t); if (state.activity.length > 500) state.activity.shift(); }
+}
+function streakWeeks() {
+  const weeks = new Set(state.activity.map((d) => toISO(mondayOf(parseISO(d)))));
+  let w = mondayOf(new Date());
+  if (!weeks.has(toISO(w))) w = addDays(w, -7); // this week isn't over yet: the streak is still alive
+  let n = 0;
+  while (weeks.has(toISO(w))) { n++; w = addDays(w, -7); }
+  return n;
+}
+
+/* ---------- saving: every change is saved right away ---------- */
+let saveTimer = null;
+let lastSnapJSON = null;
+function commit() { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 200); }
+function flush() { clearTimeout(saveTimer); saveTimer = null; return kvSet('state', state).catch((e) => toast('Could not save: ' + e.message)); }
+function touch(p) { p.updated = Date.now(); commit(); }
+
+/* ---------- snapshots: one each time the app is closed or put away, max 10 ---------- */
+function takeSnapshot(label, force) {
+  const json = JSON.stringify(state);
+  if (!force && json === lastSnapJSON) return Promise.resolve(false);
+  lastSnapJSON = json;
+  const now = Date.now();
+  const sn = { id: now, time: now, label, data: json, count: state.projects.length };
+  return db().then((d) => new Promise((res) => {
+    const t = d.transaction('snapshots', 'readwrite');
+    const s = t.objectStore('snapshots');
+    s.put(sn);
+    const kr = s.getAllKeys();
+    kr.onsuccess = () => {
+      const keys = kr.result.slice().sort((a, b) => a - b);
+      keys.slice(0, Math.max(0, keys.length - MAX_SNAPSHOTS)).forEach((k) => s.delete(k));
+    };
+    t.oncomplete = () => res(true);
+    t.onerror = t.onabort = () => res(false);
+  }));
+}
+function onHide() { flush(); takeSnapshot('App closed'); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') onHide(); });
+window.addEventListener('pagehide', onHide);
+
+/* Remove stored photos that neither the current data nor any snapshot still uses. */
+async function cleanupPhotos() {
+  const used = new Set();
+  const add = (s) => (s.projects || []).forEach((p) => (p.photos || []).forEach((id) => used.add(id)));
+  add(state);
+  for (const sn of await snapAll()) { try { add(JSON.parse(sn.data)); } catch (e) { /* ignore broken snapshot */ } }
+  for (const k of await photoKeys()) if (!used.has(k)) await photoDel(k);
+}
+
+/* ---------- photos ---------- */
+const photoURLs = new Map();
+async function photoURL(id) {
+  if (photoURLs.has(id)) return photoURLs.get(id);
+  const b = await photoGet(id);
+  if (!b) return '';
+  const u = URL.createObjectURL(b);
+  photoURLs.set(id, u);
+  return u;
+}
+function hydratePhotos(root) {
+  $$('img[data-photo]', root).forEach(async (img) => {
+    const u = await photoURL(img.dataset.photo);
+    if (u) img.src = u; else img.alt = 'Photo missing';
+  });
+}
+async function compressImage(file, max = 1600, q = 0.82) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close && bmp.close();
+  return new Promise((r) => c.toBlob(r, 'image/jpeg', q));
+}
+const blobToDataURL = (b) => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error); fr.readAsDataURL(b); });
+const dataURLToBlob = (u) => fetch(u).then((r) => r.blob());
+
+/* =====================================================================
+   UI preferences (only conveniences, kept per device)
+   ===================================================================== */
+const ui = Object.assign(
+  { tab: 'projects', status: 'all', group: 'status', sort: 'updated', disc: '', tag: '', q: '', zoom: 'month', hideDone: false },
+  (() => { try { return JSON.parse(localStorage.getItem('craftboard.ui')) || {}; } catch (e) { return {}; } })()
+);
+ui.q = '';
+function saveUI() { try { localStorage.setItem('craftboard.ui', JSON.stringify(ui)); } catch (e) { /* fine */ } }
+
+function applyTheme() {
+  const t = state.settings.theme;
+  if (t === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', t);
+}
+
+/* =====================================================================
+   Small UI pieces: toast, modal, confetti
+   ===================================================================== */
+let toastTimer;
+function toast(msg, actionLabel, action) {
+  $('.toast')?.remove();
+  clearTimeout(toastTimer);
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.setAttribute('role', 'status');
+  el.innerHTML = `<span class="grow">${esc(msg)}</span>${actionLabel ? `<button type="button">${esc(actionLabel)}</button>` : ''}`;
+  if (actionLabel) el.querySelector('button').onclick = () => { el.remove(); action(); };
+  document.body.appendChild(el);
+  toastTimer = setTimeout(() => el.remove(), actionLabel ? 6000 : 2800);
+}
+function modal({ title, html = '', actions = [{ label: 'OK', value: true, kind: 'primary' }], cls = '' }) {
+  return new Promise((resolve) => {
+    const back = document.createElement('div');
+    back.className = 'modal-back';
+    back.innerHTML = `<div class="modal card ${cls}" role="dialog" aria-modal="true">${title ? `<h2>${title}</h2>` : ''}<div class="mbody">${html}</div>
+      <div class="actions">${actions.map((a, i) => `<button type="button" class="btn ${a.kind || ''}" data-i="${i}">${esc(a.label)}</button>`).join('')}</div></div>`;
+    const done = (v) => { back.remove(); resolve(v); };
+    back.addEventListener('click', (e) => {
+      if (e.target === back) return done(null);
+      const b = e.target.closest('[data-i]');
+      if (b) done(actions[+b.dataset.i].value);
+    });
+    document.body.appendChild(back);
+    $('[data-i]:last-child', back).focus();
+  });
+}
+const confirmBox = (title, text, okLabel = 'OK', danger) =>
+  modal({ title: esc(title), html: `<p class="muted">${esc(text)}</p>`, actions: [{ label: 'Cancel', value: false }, { label: okLabel, value: true, kind: danger ? 'primary danger-solid' : 'primary' }] });
+
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.createElement('canvas');
+  c.className = 'confetti';
+  const dpr = window.devicePixelRatio || 1;
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+  document.body.appendChild(c);
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const colors = ['#d9577f', '#ffd978', '#3fb7a6', '#8e5bc7', '#f29b2e', '#5b7fd6'];
+  const parts = Array.from({ length: 160 }, () => ({
+    x: innerWidth / 2 + (Math.random() - 0.5) * 80, y: innerHeight * 0.45,
+    vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 15 - 4, r: Math.random() * Math.PI,
+    vr: (Math.random() - 0.5) * 0.3, w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+    c: colors[(Math.random() * colors.length) | 0],
+  }));
+  const t0 = performance.now();
+  (function frame(t) {
+    const el = t - t0;
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const p of parts) {
+      p.vy += 0.35; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.globalAlpha = Math.max(0, 1 - el / 3000);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2)));
+      ctx.restore();
+    }
+    if (el < 3000) requestAnimationFrame(frame); else c.remove();
+  })(t0);
+}
+
+/* =====================================================================
+   Header + navigation
+   ===================================================================== */
+function renderLevelPill() {
+  const li = levelInfo(totalPoints());
+  const st = state.settings.streak ? streakWeeks() : 0;
+  $('#levelPill').innerHTML = `⭐ Lv ${li.level}${st ? ` · 🔥 ${st}` : ''}`;
+}
+$('#levelPill').onclick = () => setTab('trophies');
+$$('nav.tabs button').forEach((b) => (b.onclick = () => setTab(b.dataset.tab)));
+function setTab(t) { ui.tab = t; saveUI(); renderView(); window.scrollTo(0, 0); }
+
+function renderView() {
+  $$('nav.tabs button').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === ui.tab ? 'page' : 'false'));
+  $('#fab').classList.toggle('hidden', ui.tab === 'settings');
+  renderLevelPill();
+  const v = $('#view');
+  if (ui.tab === 'timeline') renderTimeline(v);
+  else if (ui.tab === 'trophies') renderTrophies(v);
+  else if (ui.tab === 'settings') renderSettings(v);
+  else renderProjects(v);
+}
+
+/* =====================================================================
+   Projects view
+   ===================================================================== */
+function discOptions(selected, withAll) {
+  return (withAll ? `<option value="">All disciplines</option>` : `<option value="">No discipline</option>`) +
+    state.disciplines.map((d) => `<option value="${esc(d.id)}" ${d.id === selected ? 'selected' : ''}>${esc(d.emoji)} ${esc(d.name)}</option>`).join('');
+}
+function renderProjects(v) {
+  const groupOpts = [['status', 'Status'], ['discipline', 'Discipline'], ...state.tagGroups.map((g) => ['tg:' + g.id, g.name]), ['none', 'No grouping']];
+  if (!groupOpts.some((o) => o[0] === ui.group)) ui.group = 'status';
+  v.innerHTML = `
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="🔍  Search projects, materials, notes…" value="${esc(ui.q)}" aria-label="Search">
+      <div class="chips" role="group" aria-label="Status filter">
+        ${[{ id: 'all', label: 'All', emoji: '' }, ...STATUS].map((s) => `<button type="button" class="chip" data-status="${s.id}" aria-pressed="${ui.status === s.id}">${s.emoji} ${s.label}</button>`).join('')}
+      </div>
+      <div class="selects">
+        <select id="groupSel" aria-label="Group by">${groupOpts.map(([k, l]) => `<option value="${esc(k)}" ${k === ui.group ? 'selected' : ''}>Group: ${esc(l)}</option>`).join('')}</select>
+        <select id="sortSel" aria-label="Sort by">${[['updated', 'Recently changed'], ['due', 'Due date'], ['start', 'Start date'], ['name', 'Name'], ['progress', 'Progress']].map(([k, l]) => `<option value="${k}" ${k === ui.sort ? 'selected' : ''}>Sort: ${l}</option>`).join('')}</select>
+        <select id="discSel" aria-label="Discipline filter">${discOptions(ui.disc, true)}</select>
+        <select id="tagSel" aria-label="Tag filter"><option value="">All tags</option>${state.tagGroups.map((g) => `<optgroup label="${esc(g.name)}">${g.tags.map((t) => `<option value="${esc(t.id)}" ${t.id === ui.tag ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</optgroup>`).join('')}</select>
+      </div>
+    </div>
+    <div id="plist"></div>`;
+  $('#q', v).oninput = (e) => { ui.q = e.target.value; renderProjectList(); };
+  $$('[data-status]', v).forEach((b) => (b.onclick = () => { ui.status = b.dataset.status; saveUI(); renderProjects(v); }));
+  $('#groupSel', v).onchange = (e) => { ui.group = e.target.value; saveUI(); renderProjectList(); };
+  $('#sortSel', v).onchange = (e) => { ui.sort = e.target.value; saveUI(); renderProjectList(); };
+  $('#discSel', v).onchange = (e) => { ui.disc = e.target.value; saveUI(); renderProjectList(); };
+  $('#tagSel', v).onchange = (e) => { ui.tag = e.target.value; saveUI(); renderProjectList(); };
+  renderProjectList();
+}
+function projectCard(p) {
+  const d = discById(p.disciplineId);
+  const pr = progressOf(p);
+  const st = statusById(p.status);
+  const today = todayISO();
+  let due = '';
+  if (p.status === 'done') due = `<span class="badge good">✓ ${esc(fmtDate(p.endDate))}</span>`;
+  else if (p.dueDate) due = `<span class="badge ${p.dueDate < today ? 'bad' : (daysBetween(parseISO(today), parseISO(p.dueDate)) <= 7 ? 'warn' : '')}">Due ${esc(fmtDate(p.dueDate))}</span>`;
+  const thumb = p.photos.length ? `<img data-photo="${esc(p.photos[p.photos.length - 1])}" alt="">` : esc(d ? d.emoji : st.emoji);
+  return `<button type="button" class="card pcard" data-open="${esc(p.id)}" style="--dc:${esc(d ? d.color : 'var(--border)')}">
+    <div class="thumb">${thumb}</div>
+    <div class="info">
+      <div class="t">${esc(p.title || 'Untitled')}</div>
+      <div class="meta">${st.emoji} ${st.label}${d ? ' · ' + esc(d.name) : ''} · ${esc(p.size)}</div>
+      <div class="row"><div class="bar grow"><i style="width:${pr}%"></i></div><span class="small muted">${pr}%</span>${due}</div>
+    </div></button>`;
+}
+function renderProjectList() {
+  const box = $('#plist');
+  if (!box) return;
+  if (!state.projects.length) {
+    box.innerHTML = `<div class="empty card"><div class="big">🧶🎨🧩</div><h2>Welcome to Craftboard</h2>
+      <p class="muted">Tap <b>+</b> to add your first project or idea.</p>
+      <p class="muted small">Tip: once installed, you can share an Instagram post to Craftboard to save it as an idea.</p></div>`;
+    return;
+  }
+  let list = state.projects.slice();
+  if (ui.status !== 'all') list = list.filter((p) => p.status === ui.status);
+  if (ui.disc) list = list.filter((p) => p.disciplineId === ui.disc);
+  if (ui.tag) list = list.filter((p) => p.tags.includes(ui.tag));
+  if (ui.q.trim()) {
+    const q = ui.q.trim().toLowerCase();
+    list = list.filter((p) => [p.title, p.notes, p.link, ...p.materials.map((m) => m.text), ...p.steps.map((s) => s.text), ...p.tags.map((t) => tagById(t)?.name || '')].join(' ').toLowerCase().includes(q));
+  }
+  const far = '9999-99-99';
+  const sorters = {
+    updated: (a, b) => b.updated - a.updated,
+    due: (a, b) => (a.dueDate || far).localeCompare(b.dueDate || far),
+    start: (a, b) => (a.startDate || far).localeCompare(b.startDate || far),
+    name: (a, b) => (a.title || '').localeCompare(b.title || ''),
+    progress: (a, b) => progressOf(b) - progressOf(a),
+  };
+  list.sort(sorters[ui.sort] || sorters.updated);
+  if (!list.length) { box.innerHTML = `<div class="empty muted">Nothing matches these filters.</div>`; return; }
+
+  let groups;
+  if (ui.group === 'status') groups = STATUS.map((s) => ({ name: `${s.emoji} ${s.label}`, items: list.filter((p) => p.status === s.id) }));
+  else if (ui.group === 'discipline') {
+    groups = state.disciplines.map((d) => ({ name: `${d.emoji} ${d.name}`, items: list.filter((p) => p.disciplineId === d.id) }));
+    groups.push({ name: 'No discipline', items: list.filter((p) => !discById(p.disciplineId)) });
+  } else if (ui.group.startsWith('tg:')) {
+    const g = state.tagGroups.find((x) => 'tg:' + x.id === ui.group);
+    const ids = g.tags.map((t) => t.id);
+    groups = g.tags.map((t) => ({ name: t.name, items: list.filter((p) => p.tags.includes(t.id)) }));
+    groups.push({ name: `No ${g.name.toLowerCase()}`, items: list.filter((p) => !p.tags.some((t) => ids.includes(t))) });
+  } else groups = [{ name: '', items: list }];
+
+  box.innerHTML = groups.filter((g) => g.items.length).map((g) =>
+    `${g.name ? `<div class="group-h">${esc(g.name)} <span class="muted">${g.items.length}</span></div>` : ''}<div class="plist">${g.items.map(projectCard).join('')}</div>`
+  ).join('');
+  hydratePhotos(box);
+}
+$('#view').addEventListener('click', (e) => {
+  const o = e.target.closest('[data-open]');
+  if (o) openProject(o.dataset.open);
+});
+
+/* =====================================================================
+   Project sheet (view + edit in one place, saves as you type)
+   ===================================================================== */
+let currentId = null;
+let captionDraft = '';
+let captionResult = null;
+let captionOpen = false;
+const sheet = $('#sheet');
+
+function newProject(fields = {}) {
+  const p = Object.assign(blankProject(), fields);
+  state.projects.unshift(p);
+  commit();
+  return p;
+}
+$('#fab').onclick = () => {
+  const fields = {};
+  if (ui.disc) fields.disciplineId = ui.disc;
+  if (ui.status !== 'all') fields.status = ui.status;
+  if (fields.status === 'active') fields.startDate = todayISO();
+  const p = newProject(fields);
+  openProject(p.id, { focusTitle: true });
+};
+function openProject(id, opts = {}) {
+  currentId = id;
+  captionDraft = opts.caption || '';
+  captionResult = null;
+  captionOpen = !!opts.captionOpen;
+  if (!(history.state && history.state.sheet)) history.pushState({ sheet: true }, '');
+  renderSheet(opts);
+  sheet.scrollTop = 0;
+  sheet.classList.add('open');
+  if (opts.focusTitle) setTimeout(() => $('#fTitle')?.focus(), 250);
+}
+function closeSheet() { if (history.state && history.state.sheet) history.back(); else hideSheet(); }
+window.addEventListener('popstate', () => { if (sheet.classList.contains('open')) hideSheet(); });
+function hideSheet() {
+  sheet.classList.remove('open');
+  const p = proj(currentId);
+  if (p && !p.title.trim() && !p.steps.length && !p.materials.length && !p.photos.length && !p.link && !p.notes) {
+    state.projects = state.projects.filter((x) => x !== p); // nothing entered: don't keep an empty project
+    commit();
+  }
+  currentId = null;
+  renderView();
+}
+
+function renderSheet(opts = {}) {
+  const p = proj(currentId);
+  if (!p) return;
+  const keep = sheet.scrollTop;
+  const pr = progressOf(p);
+  const hpw = Number(state.settings.hoursPerWeek) || 5;
+  const est = sizeHours(p.size);
+  $('#sheetTitle').textContent = statusById(p.status).emoji + ' ' + statusById(p.status).label;
+  const stepRows = p.steps.map((s, i) => `
+    <div class="listrow ${s.done ? 'done' : ''}">
+      <input type="checkbox" data-step-check="${i}" ${s.done ? 'checked' : ''} aria-label="Step done">
+      <input type="text" class="grow" data-step-text="${i}" value="${esc(s.text)}" aria-label="Step ${i + 1}">
+      <button class="iconbtn" type="button" data-step-up="${i}" aria-label="Move up" ${i ? '' : 'disabled style="opacity:.3"'}>↑</button>
+      <button class="iconbtn" type="button" data-step-del="${i}" aria-label="Remove step">✕</button>
+    </div>`).join('');
+  const matRows = p.materials.map((m, i) => `
+    <div class="listrow ${m.have ? 'done' : ''}">
+      <input type="checkbox" data-mat-check="${i}" ${m.have ? 'checked' : ''} aria-label="I have this">
+      <input type="text" class="grow" data-mat-text="${i}" value="${esc(m.text)}" aria-label="Material">
+      <button class="iconbtn" type="button" data-mat-del="${i}" aria-label="Remove material">✕</button>
+    </div>`).join('');
+  const cr = captionResult;
+  $('#sheetBody').innerHTML = `
+    <input class="title-input" id="fTitle" placeholder="Project name" value="${esc(p.title)}" aria-label="Project name">
+    <div class="seg" role="group" aria-label="Status" style="margin:10px 0 14px">
+      ${STATUS.map((s) => `<button type="button" data-setstatus="${s.id}" aria-pressed="${p.status === s.id}">${s.emoji}<br>${s.label}</button>`).join('')}
+    </div>
+
+    <div class="card section">
+      <div class="grid2">
+        <div><label class="field" for="fDisc">Discipline</label><select id="fDisc">${discOptions(p.disciplineId)}</select></div>
+        <div><label class="field" for="fSize">Effort</label><select id="fSize">${SIZES.map((s) => `<option value="${s}" ${s === p.size ? 'selected' : ''}>${s} · ~${sizeHours(s)} h</option>`).join('')}</select></div>
+      </div>
+      <p class="small muted" style="margin:8px 0 12px">At ${hpw} h per week, a ${esc(p.size)} project takes about ${Math.max(1, Math.round((est / hpw) * 7))} days.</p>
+      <div class="grid2">
+        <div><label class="field" for="fStart">Start date</label><input type="date" id="fStart" value="${esc(p.startDate)}"></div>
+        <div>
+          <label class="field"><input type="checkbox" id="fHasDue" ${p.dueDate ? 'checked' : ''} style="width:16px;height:16px;vertical-align:-3px"> Due date</label>
+          <input type="date" id="fDue" value="${esc(p.dueDate)}" ${p.dueDate ? '' : 'disabled'}>
+        </div>
+      </div>
+      ${p.status === 'done' ? `<div style="margin-top:10px"><label class="field" for="fEnd">Finished on</label><input type="date" id="fEnd" value="${esc(p.endDate)}"></div>` : ''}
+    </div>
+
+    <div class="card section">
+      <div class="row" style="margin-bottom:8px"><h3 class="grow" style="margin:0">Progress</h3><span class="pct">${pr}%</span></div>
+      <div class="bar" style="margin-bottom:12px"><i style="width:${pr}%"></i></div>
+      ${stepRows}
+      <div class="listrow"><span style="width:22px;text-align:center;color:var(--muted)">＋</span><input type="text" id="newStep" class="grow" placeholder="Add a step…" enterkeyhint="done" aria-label="New step"></div>
+      ${p.steps.length || p.status === 'done' ? (p.status === 'done' ? '' : `<p class="small muted" style="margin:6px 0 0">Progress is worked out from the ticked steps.</p>`) :
+        `<label class="field" for="fProg" style="margin-top:10px">No steps? Set progress yourself</label><input type="range" id="fProg" min="0" max="100" step="5" value="${pr}">`}
+      <div style="margin-top:14px">
+        ${p.status === 'done'
+          ? `<button type="button" class="btn block" data-act="reopen">↩︎ Reopen project</button>`
+          : `<button type="button" class="btn primary block" data-act="finish">🎉 Mark as finished</button>`}
+      </div>
+    </div>
+
+    <div class="card section">
+      <h3>Materials</h3>
+      ${matRows}
+      <div class="listrow"><span style="width:22px;text-align:center;color:var(--muted)">＋</span><input type="text" id="newMat" class="grow" placeholder="Add a material…" enterkeyhint="done" aria-label="New material"></div>
+      ${p.materials.length ? `<p class="small muted" style="margin:6px 0 0">Tick what you already have.</p>` : ''}
+    </div>
+
+    <div class="card section">
+      <h3>Link</h3>
+      <div class="row">
+        <input type="url" id="fLink" class="grow" placeholder="https://…" value="${esc(p.link)}" inputmode="url">
+        ${p.link ? `<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Open</a>` : ''}
+      </div>
+      <details class="caption" style="margin-top:12px" ${captionOpen || captionDraft || cr ? 'open' : ''}>
+        <summary>📋 Import from a caption</summary>
+        <p class="small muted">Paste the post's caption or instructions here. Craftboard picks out the materials and steps for you.</p>
+        <textarea id="fCaption" placeholder="Paste caption text…">${esc(captionDraft)}</textarea>
+        <button type="button" class="btn" data-act="extract" style="margin-top:8px">✨ Find materials &amp; steps</button>
+        ${cr ? `<div class="preview">
+            ${cr.materials.length ? `<b>Materials (${cr.materials.length})</b><ul>${cr.materials.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
+            ${cr.steps.length ? `<b>Steps (${cr.steps.length})</b><ol>${cr.steps.map((m) => `<li>${esc(m)}</li>`).join('')}</ol>` : ''}
+            ${cr.materials.length || cr.steps.length
+              ? `<button type="button" class="btn primary" data-act="apply-caption">Add to project</button>`
+              : `<span class="muted">No list found. Lists work best with lines starting with numbers, bullets or emoji, or a "Materials:" heading.</span>`}
+          </div>` : ''}
+      </details>
+    </div>
+
+    <div class="card section">
+      <h3>Photos</h3>
+      <div class="photos">
+        ${p.photos.map((id, i) => `<button type="button" class="ph" data-photo-open="${i}" aria-label="View photo ${i + 1}"><img data-photo="${esc(id)}" alt=""></button>`).join('')}
+        <button type="button" class="ph add" data-act="add-photo">📷<br>Add photo</button>
+      </div>
+    </div>
+
+    <div class="card section">
+      <h3>Tags</h3>
+      ${state.tagGroups.map((g) => `<div class="tg"><div class="name">${esc(g.name)}</div>
+        <div class="chips wrapchips">${g.tags.map((t) => `<button type="button" class="chip" data-tag="${esc(t.id)}" aria-pressed="${p.tags.includes(t.id)}">${esc(t.name)}</button>`).join('') || '<span class="small muted">No tags yet</span>'}</div></div>`).join('')}
+      <button type="button" class="btn" data-act="manage-tags">Manage tags</button>
+    </div>
+
+    <div class="card section">
+      <h3>Notes</h3>
+      <textarea id="fNotes" placeholder="Ideas, pattern notes, colours…">${esc(p.notes)}</textarea>
+    </div>
+    <p class="small muted" style="text-align:center">Created ${esc(fmtDate(toISO(new Date(p.created))))} · changes are saved automatically</p>`;
+  hydratePhotos($('#sheetBody'));
+  sheet.scrollTop = keep;
+  if (opts.focus) $(opts.focus)?.focus();
+}
+
+$('#sheetBody').addEventListener('toggle', (e) => { if (e.target.classList.contains('caption')) captionOpen = e.target.open; }, true);
+
+/* ---- sheet: typing (saves without redrawing) ---- */
+$('#sheetBody').addEventListener('input', (e) => {
+  const p = proj(currentId); if (!p) return;
+  const t = e.target;
+  if (t.id === 'fTitle') p.title = t.value;
+  else if (t.id === 'fNotes') p.notes = t.value;
+  else if (t.id === 'fLink') p.link = t.value.trim();
+  else if (t.id === 'fCaption') { captionDraft = t.value; return; }
+  else if (t.id === 'fProg') {
+    p.progress = +t.value;
+    $('.pct', sheet).textContent = p.progress + '%';
+    $('.bar > i', sheet).style.width = p.progress + '%';
+  }
+  else if (t.dataset.stepText) p.steps[+t.dataset.stepText].text = t.value;
+  else if (t.dataset.matText) p.materials[+t.dataset.matText].text = t.value;
+  else return;
+  touch(p);
+});
+/* ---- sheet: selections (save and redraw) ---- */
+$('#sheetBody').addEventListener('change', (e) => {
+  const p = proj(currentId); if (!p) return;
+  const t = e.target;
+  if (t.id === 'fDisc') p.disciplineId = t.value;
+  else if (t.id === 'fSize') p.size = t.value;
+  else if (t.id === 'fStart') p.startDate = t.value;
+  else if (t.id === 'fEnd') p.endDate = t.value || todayISO();
+  else if (t.id === 'fDue') p.dueDate = t.value;
+  else if (t.id === 'fHasDue') {
+    p.dueDate = t.checked ? (p.dueDate || toISO(addDays(new Date(), 14))) : '';
+  }
+  else if (t.id === 'fProg') logActivity();
+  else if (t.id === 'fLink') { /* redraw to show the Open button */ }
+  else if (t.dataset.stepCheck) {
+    p.steps[+t.dataset.stepCheck].done = t.checked;
+    if (t.checked) logActivity();
+    if (t.checked && p.status !== 'done' && p.steps.every((s) => s.done)) {
+      touch(p); renderSheet();
+      setTimeout(async () => {
+        if (await confirmBox('All steps done! 🎉', 'Do you want to mark this project as finished?', 'Finish it')) finishProject(p);
+      }, 150);
+      return;
+    }
+    if (t.checked && p.status === 'idea' || t.checked && p.status === 'planned') { p.status = 'active'; if (!p.startDate) p.startDate = todayISO(); }
+  }
+  else if (t.dataset.matCheck) p.materials[+t.dataset.matCheck].have = t.checked;
+  else return;
+  touch(p);
+  if (!t.dataset.stepText && !t.dataset.matText && t.id !== 'fTitle' && t.id !== 'fNotes' && t.id !== 'fProg') renderSheet();
+  else if (t.id === 'fProg') renderSheet();
+});
+/* ---- sheet: adding steps/materials with Enter ---- */
+$('#sheetBody').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const p = proj(currentId); if (!p) return;
+  const t = e.target;
+  if (t.id === 'newStep' && t.value.trim()) {
+    e.preventDefault();
+    p.steps.push({ id: uid(), text: t.value.trim(), done: false });
+    t.value = '';
+    touch(p); renderSheet({ focus: '#newStep' });
+  } else if (t.id === 'newMat' && t.value.trim()) {
+    e.preventDefault();
+    p.materials.push({ id: uid(), text: t.value.trim(), have: false });
+    t.value = '';
+    touch(p); renderSheet({ focus: '#newMat' });
+  } else if (t.id === 'fTitle') { e.preventDefault(); t.blur(); }
+});
+/* also add on blur, so nothing typed gets lost when tapping elsewhere */
+$('#sheetBody').addEventListener('focusout', (e) => {
+  const p = proj(currentId); if (!p) return;
+  const t = e.target;
+  if ((t.id === 'newStep' || t.id === 'newMat') && t.value.trim()) {
+    const text = t.value.trim(); t.value = '';
+    if (t.id === 'newStep') p.steps.push({ id: uid(), text, done: false });
+    else p.materials.push({ id: uid(), text, have: false });
+    touch(p);
+    setTimeout(() => renderSheet(), 0);
+  }
+});
+/* ---- sheet: buttons ---- */
+sheet.addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'close') return closeSheet();
+  const p = proj(currentId); if (!p) return;
+  if (act === 'delete') {
+    if (!(await confirmBox('Delete project?', `"${p.title || 'Untitled'}" will be removed.`, 'Delete', true))) return;
+    const idx = state.projects.indexOf(p);
+    state.projects.splice(idx, 1);
+    commit();
+    currentId = null;
+    closeSheet();
+    toast('Project deleted', 'Undo', () => { state.projects.splice(idx, 0, p); commit(); renderView(); });
+    return;
+  }
+  if (b.dataset.setstatus) return setStatus(p, b.dataset.setstatus);
+  if (act === 'finish') return finishProject(p);
+  if (act === 'reopen') return setStatus(p, 'active');
+  if (b.dataset.stepDel) { p.steps.splice(+b.dataset.stepDel, 1); touch(p); return renderSheet(); }
+  if (b.dataset.stepUp) { const i = +b.dataset.stepUp; [p.steps[i - 1], p.steps[i]] = [p.steps[i], p.steps[i - 1]]; touch(p); return renderSheet(); }
+  if (b.dataset.matDel) { p.materials.splice(+b.dataset.matDel, 1); touch(p); return renderSheet(); }
+  if (b.dataset.tag) {
+    const id = b.dataset.tag;
+    p.tags = p.tags.includes(id) ? p.tags.filter((x) => x !== id) : [...p.tags, id];
+    b.setAttribute('aria-pressed', p.tags.includes(id));
+    return touch(p);
+  }
+  if (act === 'manage-tags') { ui.tab = 'settings'; saveUI(); closeSheet(); setTimeout(() => $('#tagsSection')?.scrollIntoView(), 350); return; }
+  if (act === 'add-photo') return $('#photoInput').click();
+  if (b.dataset.photoOpen) return openViewer(p, +b.dataset.photoOpen);
+  if (act === 'extract') { captionResult = parseCaption(captionDraft); return renderSheet(); }
+  if (act === 'apply-caption' && captionResult) {
+    const cr = captionResult;
+    cr.materials.forEach((text) => p.materials.push({ id: uid(), text, have: false }));
+    cr.steps.forEach((text) => p.steps.push({ id: uid(), text, done: false }));
+    if (!p.title.trim() && cr.title) p.title = cr.title;
+    if (!p.notes.trim()) p.notes = captionDraft.trim();
+    captionResult = null; captionDraft = '';
+    touch(p); renderSheet();
+    toast(`Added ${cr.materials.length} materials and ${cr.steps.length} steps`);
+  }
+});
+
+function setStatus(p, s) {
+  if (s === 'done') return finishProject(p);
+  if (p.status === 'done') p.endDate = '';
+  p.status = s;
+  if (s === 'active') { if (!p.startDate) p.startDate = todayISO(); logActivity(); }
+  touch(p); renderSheet();
+}
+function finishProject(p) {
+  const before = levelInfo(totalPoints());
+  p.status = 'done';
+  if (!p.endDate) p.endDate = todayISO();
+  if (!p.startDate) p.startDate = p.endDate;
+  logActivity();
+  touch(p);
+  flush();
+  renderSheet();
+  renderLevelPill();
+  if (state.settings.celebrate) celebrate(p, before, levelInfo(totalPoints()));
+}
+function celebrate(p, before, after) {
+  confetti();
+  const pts = pointsFor(p);
+  const msgs = ['Beautiful work!', 'Another one finished!', 'You made a thing!', 'Look at you go!', 'Crafting champion!'];
+  const st = state.settings.streak ? streakWeeks() : 0;
+  modal({
+    cls: 'celebrate',
+    html: `<div class="big">🎉</div><h2>${esc(msgs[(Math.random() * msgs.length) | 0])}</h2>
+      <p class="muted">"${esc(p.title || 'Untitled')}" is finished.</p>
+      <div class="pts">+${pts.total} points</div>
+      ${pts.bonus ? `<p class="small">Includes a +${pts.bonus} early-bird bonus for finishing before the due date ⏰</p>` : ''}
+      ${after.level > before.level ? `<p><b>⭐ Level up!</b> You are now a <b>${esc(after.name)}</b>.</p>` : ''}
+      ${st ? `<p class="small">🔥 ${st}-week streak</p>` : ''}
+      <p class="small muted">It's now on your trophy wall. Add a photo of the result!</p>`,
+    actions: [{ label: 'Yay!', value: true, kind: 'primary' }],
+  });
+}
+
+/* ---- photos ---- */
+$('#photoInput').addEventListener('change', async (e) => {
+  const p = proj(currentId);
+  const files = [...e.target.files];
+  e.target.value = '';
+  if (!p || !files.length) return;
+  toast('Adding photo…');
+  for (const f of files) {
+    try {
+      const blob = await compressImage(f);
+      const id = uid();
+      await photoPut(id, blob);
+      p.photos.push(id);
+    } catch (err) { toast('Could not add that photo'); }
+  }
+  logActivity();
+  touch(p); renderSheet();
+  toast(files.length > 1 ? `${files.length} photos added` : 'Photo added');
+});
+function openViewer(p, i) {
+  const v = document.createElement('div');
+  v.className = 'viewer';
+  v.innerHTML = `<div class="vbar"><button class="iconbtn" data-v="close" aria-label="Close">✕</button>
+    <div><button class="btn" data-v="cover" style="background:none;color:#fff;border-color:#555">Use as cover</button>
+    <button class="btn" data-v="del" style="background:none;color:#ff8a80;border-color:#555">Delete</button></div></div>
+    <img data-photo="${esc(p.photos[i])}" alt="Project photo">`;
+  hydratePhotos(v);
+  v.addEventListener('click', async (e) => {
+    const a = e.target.closest('[data-v]')?.dataset.v;
+    if (a === 'close') v.remove();
+    if (a === 'cover') { const [id] = p.photos.splice(i, 1); p.photos.push(id); touch(p); v.remove(); renderSheet(); toast('Cover photo set'); }
+    if (a === 'del') {
+      if (!(await confirmBox('Delete photo?', 'This photo will be removed from the project.', 'Delete', true))) return;
+      const [id] = p.photos.splice(i, 1); touch(p); v.remove(); renderSheet();
+      toast('Photo deleted', 'Undo', () => { p.photos.splice(i, 0, id); touch(p); renderSheet(); });
+    }
+  });
+  document.body.appendChild(v);
+}
+
+/* =====================================================================
+   Caption parser: picks materials and steps out of pasted text
+   ===================================================================== */
+function parseCaption(text) {
+  const materials = [], steps = [];
+  let title = '', mode = null;
+  const matHead = /^(materials?|supplies|tools(?:\s*(?:&|and)\s*materials)?|you(?:'|’)?ll need|what you(?:'|’)?ll need|what you need|you need|ingredients|benodigdheden|materiaal|nodig)\b\s*:?\s*/i;
+  const stepHead = /^(steps?|instructions?|how to(?: make it)?|method|directions|tutorial|process|stappen|werkwijze)\b\s*:?\s*/i;
+  const numbered = /^(?:step\s*)?(\d{1,2})\s*[.):\-–]\s*(.+)$/i;
+  const keycap = /^(?:\d️?⃣|🔟|[①-⑳])\s*(.+)$/u;
+  const bullet = /^(?:[-•*▪▫◦●○✔✓☑➤➔→>]|\p{Extended_Pictographic}️?)\s*(.+)$/u;
+  const clean = (s) => s.replace(/\s+/g, ' ').replace(/^[\s:–-]+|[\s]+$/g, '').trim();
+  const splitList = (s) => s.split(/\s*[,;]\s*/).map(clean).filter(Boolean);
+  for (let raw of text.split(/\r?\n/)) {
+    let line = raw.trim();
+    if (!line) continue;
+    if (/^#/.test(line) && line.split(/\s+/).every((w) => w.startsWith('#') || w.startsWith('@'))) continue; // hashtag lines
+    line = line.replace(/(?:\s+#[\p{L}\p{N}_]+)+\s*$/u, '').trim();
+    if (!line || /^https?:\/\//i.test(line) || /^\.+$/.test(line)) continue;
+    let m;
+    const plain = line.replace(/^\p{Extended_Pictographic}️?\s*/u, '');
+    if ((m = plain.match(matHead)) && (plain.length <= 32 || /:/.test(plain.slice(0, m[0].length + 1)))) {
+      mode = 'mat';
+      const rest = plain.slice(m[0].length).trim();
+      if (rest) splitList(rest).forEach((x) => materials.push(x));
+      continue;
+    }
+    if ((m = plain.match(stepHead)) && (plain.length <= 24 || /:\s*$/.test(plain) || /:/.test(plain.slice(0, m[0].length + 1)))) {
+      mode = 'step';
+      const rest = plain.slice(m[0].length).trim();
+      if (rest) steps.push(clean(rest));
+      continue;
+    }
+    if ((m = line.match(numbered)) || (m = line.match(keycap))) {
+      const item = clean(m[m.length - 1]);
+      if (mode === 'mat') materials.push(item); else { steps.push(item); mode = 'step'; }
+      continue;
+    }
+    if ((m = line.match(bullet))) {
+      const item = clean(m[1]);
+      if (mode === 'step') steps.push(item);
+      else if (mode === 'mat' || item.length <= 40) { materials.push(item); if (!mode) mode = 'mat'; }
+      else steps.push(item);
+      continue;
+    }
+    if (mode === 'mat' && line.length <= 50) materials.push(clean(line));
+    else if (mode === 'step') steps.push(clean(line));
+    else if (!title && line.length <= 80) title = clean(line.replace(/[!.]+$/, ''));
+  }
+  return { title, materials, steps };
+}
+
+/* =====================================================================
+   Timeline (Gantt chart)
+   ===================================================================== */
+function ganttItems() {
+  const hpw = Math.max(0.5, Number(state.settings.hoursPerWeek) || 5);
+  const today = parseISO(todayISO());
+  return state.projects
+    .filter((p) => p.startDate && !(ui.hideDone && p.status === 'done'))
+    .map((p) => {
+      const start = parseISO(p.startDate);
+      const hours = sizeHours(p.size);
+      const prog = progressOf(p);
+      let end, estimated = false, estEnd = null;
+      if (p.status === 'done') end = parseISO(p.endDate) || today;
+      else {
+        const planned = addDays(start, Math.max(1, Math.ceil((hours / hpw) * 7)) - 1);
+        const fromToday = addDays(today, Math.max(1, Math.ceil(((hours * (100 - prog)) / 100 / hpw) * 7)) - 1);
+        estEnd = start > today ? planned : (planned > fromToday ? planned : fromToday);
+        if (p.dueDate) end = parseISO(p.dueDate);
+        else { end = estEnd; estimated = true; }
+      }
+      if (end < start) end = start;
+      const overdue = p.status !== 'done' && p.dueDate && parseISO(p.dueDate) < today;
+      const atRisk = p.status !== 'done' && p.dueDate && !overdue && estEnd > parseISO(p.dueDate);
+      return { p, start, end, prog, estimated, estEnd, overdue, atRisk };
+    })
+    .sort((a, b) => a.start - b.start || a.end - b.end);
+}
+function renderTimeline(v) {
+  const items = ganttItems();
+  const unscheduled = state.projects.filter((p) => !p.startDate && p.status !== 'done');
+  const zooms = [['week', 'Weeks'], ['month', 'Months'], ['year', 'Year']];
+  v.innerHTML = `
+    <div class="row" style="margin-bottom:10px;flex-wrap:wrap">
+      <div class="chips grow" role="group" aria-label="Zoom">${zooms.map(([k, l]) => `<button type="button" class="chip" data-zoom="${k}" aria-pressed="${ui.zoom === k}">${l}</button>`).join('')}</div>
+      <button type="button" class="chip" id="hideDone" aria-pressed="${ui.hideDone}">Hide finished</button>
+    </div>
+    ${items.length ? `<div class="gantt-wrap" id="gwrap">${ganttSVG(items)}</div>
+      <div class="legend">
+        ${[...new Set(items.map((i) => i.p.disciplineId))].map((id) => { const d = discById(id); return `<span><i style="background:${esc(d ? d.color : '#999')}"></i>${esc(d ? d.name : 'No discipline')}</span>`; }).join('')}
+        <span><i style="border:2px dashed var(--muted)"></i>Estimated end</span>
+        <span><i style="background:var(--bad)"></i>Today</span>
+      </div>
+      <p class="small muted" style="margin:4px">Bars without a due date end where Craftboard estimates, based on the effort size and ${esc(state.settings.hoursPerWeek)} crafting hours per week. ⚠️ means the estimate runs past the due date.</p>`
+    : `<div class="empty card"><div class="big">📅</div><p class="muted">Projects appear here once they have a start date.</p></div>`}
+    ${unscheduled.length ? `<div class="card section" style="margin-top:14px"><h3>Not scheduled yet (${unscheduled.length})</h3>
+      <p class="small muted" style="margin-top:0">Give these a start date to see them on the timeline.</p>
+      <div class="plist">${unscheduled.slice(0, 30).map(projectCard).join('')}</div></div>` : ''}`;
+  $$('[data-zoom]', v).forEach((b) => (b.onclick = () => { ui.zoom = b.dataset.zoom; saveUI(); renderTimeline(v); }));
+  $('#hideDone', v).onclick = () => { ui.hideDone = !ui.hideDone; saveUI(); renderTimeline(v); };
+  hydratePhotos(v);
+  const w = $('#gwrap', v);
+  if (w) {
+    const svg = w.querySelector('svg');
+    const tx = +svg.dataset.today, first = +svg.dataset.first;
+    w.scrollLeft = Math.max(0, Math.min(tx - w.clientWidth * 0.3, first - 12)); // show today and the earliest unfinished project
+  }
+}
+function ganttSVG(items) {
+  const ppd = { week: 26, month: 7, year: 2.2 }[ui.zoom] || 7;
+  const today = parseISO(todayISO());
+  let min = addDays(today, -14), max = addDays(today, ui.zoom === 'year' ? 200 : ui.zoom === 'month' ? 60 : 21);
+  for (const it of items) {
+    if (it.start < min) min = it.start;
+    const e = it.estEnd && it.estEnd > it.end ? it.estEnd : it.end;
+    if (e > max) max = e;
+  }
+  min = ui.zoom === 'week' ? mondayOf(addDays(min, -3)) : new Date(min.getFullYear(), min.getMonth(), 1);
+  max = addDays(max, ui.zoom === 'week' ? 7 : 21);
+  const days = daysBetween(min, max) + 1;
+  const W = Math.max(days * ppd, 340);
+  const HEAD = 44, ROW = 52;
+  const H = HEAD + items.length * ROW + 8;
+  const X = (d) => daysBetween(min, d) * ppd;
+  const css = getComputedStyle(document.documentElement);
+  const c = (n) => css.getPropertyValue(n).trim();
+  const open = items.filter((it) => it.p.status !== 'done');
+  const first = open.length ? Math.min(...open.map((it) => X(it.start))) : X(today);
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" data-today="${X(today)}" data-first="${first}" role="img" aria-label="Project timeline">`;
+  // month bands and labels
+  let k = 0;
+  for (let d = new Date(min.getFullYear(), min.getMonth(), 1); d <= max; d = new Date(d.getFullYear(), d.getMonth() + 1, 1), k++) {
+    const nx = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+    const x0 = Math.max(0, X(d)), x1 = Math.min(W, X(nx));
+    if (k % 2) s += `<rect x="${x0}" y="0" width="${x1 - x0}" height="${H}" fill="${c('--surface2')}" opacity=".55"/>`;
+    const label = ui.zoom === 'year'
+      ? d.toLocaleDateString('en-GB', { month: 'short' }) + (d.getMonth() === 0 || k === 0 ? ' ' + d.getFullYear() : '')
+      : d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    s += `<text x="${x0 + 6}" y="17" font-size="12" font-weight="700" fill="${c('--text')}">${esc(label)}</text>`;
+  }
+  // week ticks
+  if (ui.zoom !== 'year') {
+    for (let d = mondayOf(min); d <= max; d = addDays(d, 7)) {
+      const x = X(d);
+      if (x < 0) continue;
+      s += `<line x1="${x}" y1="24" x2="${x}" y2="${H}" stroke="${c('--border')}" stroke-width="1"/>`;
+      s += `<text x="${x + 3}" y="36" font-size="10" fill="${c('--muted')}">${d.getDate()}</text>`;
+    }
+  }
+  s += `<line x1="0" y1="${HEAD - 2}" x2="${W}" y2="${HEAD - 2}" stroke="${c('--border')}"/>`;
+  // rows
+  items.forEach((it, i) => {
+    const y = HEAD + i * ROW;
+    const d = discById(it.p.disciplineId);
+    const col = d ? d.color : '#8a7f86';
+    const x0 = X(it.start), x1 = X(it.end) + ppd;
+    const w = Math.max(x1 - x0, 8);
+    const by = y + 24, bh = 18;
+    const flag = it.p.status === 'done' ? ' ✓' : it.overdue ? ' ⏰ overdue' : it.atRisk ? ' ⚠️' : '';
+    const title = (it.p.title || 'Untitled');
+    s += `<g class="gbar" data-open="${esc(it.p.id)}">`;
+    s += `<rect x="${x0 - 4}" y="${y + 2}" width="${Math.max(w + 8, 200)}" height="${ROW - 4}" fill="transparent"/>`;
+    s += `<text x="${Math.max(x0, 4)}" y="${y + 17}" font-size="12.5" font-weight="600" fill="${c('--text')}">${esc((d ? d.emoji + ' ' : '') + (title.length > 38 ? title.slice(0, 37) + '…' : title) + flag)}</text>`;
+    if (it.atRisk && it.estEnd) {
+      const ex = X(it.estEnd) + ppd;
+      s += `<rect x="${x0}" y="${by}" width="${Math.max(ex - x0, 8)}" height="${bh}" rx="9" fill="none" stroke="${c('--warn')}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    }
+    s += `<rect x="${x0}" y="${by}" width="${w}" height="${bh}" rx="9" fill="${col}" fill-opacity="${it.estimated ? 0.18 : 0.3}" ${it.estimated ? `stroke="${col}" stroke-width="1.5" stroke-dasharray="5 3"` : ''} ${it.overdue ? `stroke="${c('--bad')}" stroke-width="2"` : ''}/>`;
+    if (it.prog > 0) s += `<rect x="${x0}" y="${by}" width="${Math.max(w * it.prog / 100, 9)}" height="${bh}" rx="9" fill="${col}"/>`;
+    if (w > 34) s += `<text x="${x0 + 8}" y="${by + 13}" font-size="10.5" font-weight="700" fill="#fff">${it.prog}%</text>`;
+    s += `</g>`;
+  });
+  // today
+  const tx = X(today) + ppd / 2;
+  s += `<line x1="${tx}" y1="22" x2="${tx}" y2="${H}" stroke="${c('--bad')}" stroke-width="2"/>`;
+  s += `<rect x="${tx - 20}" y="22" width="40" height="15" rx="7" fill="${c('--bad')}"/><text x="${tx}" y="33" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">Today</text>`;
+  return s + '</svg>';
+}
+
+/* =====================================================================
+   Trophies (points, levels, streak, trophy wall)
+   ===================================================================== */
+function renderTrophies(v) {
+  const done = state.projects.filter((p) => p.status === 'done').sort((a, b) => (b.endDate || '').localeCompare(a.endDate || ''));
+  const li = levelInfo(totalPoints());
+  const hours = done.reduce((a, p) => a + sizeHours(p.size), 0);
+  const st = streakWeeks();
+  const year = String(new Date().getFullYear());
+  const thisYear = done.filter((p) => (p.endDate || '').startsWith(year)).length;
+  const early = done.filter((p) => pointsFor(p).bonus).length;
+  const perDisc = state.disciplines.map((d) => ({ d, n: done.filter((p) => p.disciplineId === d.id).length })).filter((x) => x.n);
+  v.innerHTML = `
+    <div class="card section levelcard">
+      <div class="lv">Level ${li.level} · ${li.pts} points</div>
+      <div class="name">⭐ ${esc(li.name)}</div>
+      <div class="bar"><i style="width:${li.pct}%"></i></div>
+      <div class="small" style="margin-top:6px;opacity:.9">${li.next ? `${li.next - li.pts} points to <b>${esc(li.nextName)}</b>` : 'Highest level reached. Legendary!'}</div>
+    </div>
+    <div class="stats">
+      <div class="card stat"><b>${done.length}</b><span>finished</span></div>
+      <div class="card stat"><b>${thisYear}</b><span>in ${year}</span></div>
+      <div class="card stat"><b>~${hours}h</b><span>crafted</span></div>
+      ${state.settings.streak ? `<div class="card stat"><b>🔥 ${st}</b><span>week streak</span></div>` : ''}
+      <div class="card stat"><b>⏰ ${early}</b><span>before due date</span></div>
+      <div class="card stat"><b>${state.projects.filter((p) => p.status === 'active').length}</b><span>in progress</span></div>
+    </div>
+    ${state.settings.streak ? `<p class="small muted" style="margin:-4px 4px 14px">The streak counts the weeks in a row in which you made progress on something: ticking a step, moving the slider, adding a photo or finishing a project.</p>` : ''}
+    <div class="card section">
+      <h3>How points work</h3>
+      <p class="small muted" style="margin:0">Finishing a project earns 10 points per estimated hour (${SIZES.map((s) => `${s} = ${Math.max(10, sizeHours(s) * 10)}`).join(', ')}). Finish on or before the due date for a 25% early-bird bonus.</p>
+      ${perDisc.length ? `<div class="chips wrapchips" style="margin-top:10px">${perDisc.map((x) => `<span class="chip">${esc(x.d.emoji)} ${esc(x.d.name)} · ${x.n}</span>`).join('')}</div>` : ''}
+    </div>
+    <h3 style="margin:18px 4px 10px">🏆 Trophy wall</h3>
+    ${done.length ? `<div class="wall">${done.map((p) => {
+      const d = discById(p.disciplineId);
+      return `<button type="button" class="trophy" data-open="${esc(p.id)}">
+        <div class="img">${p.photos.length ? `<img data-photo="${esc(p.photos[p.photos.length - 1])}" alt="">` : esc(d ? d.emoji : '🏆')}</div>
+        <div class="cap"><b>${esc(p.title || 'Untitled')}</b><span class="muted">${esc(fmtDate(p.endDate))} · +${pointsFor(p).total}</span></div></button>`;
+    }).join('')}</div>` : `<div class="empty card"><div class="big">🏆</div><p class="muted">Finished projects show up here with their photo.</p></div>`}`;
+  hydratePhotos(v);
+}
+
+/* =====================================================================
+   Settings
+   ===================================================================== */
+async function renderSettings(v) {
+  const s = state.settings;
+  v.innerHTML = `
+    <div class="card section" id="tagsSection">
+      <h3>🏷️ Tags</h3>
+      <p class="small muted" style="margin-top:0">Organise tags in groups, for example occasions, people you make things for, or the end product.</p>
+      ${state.tagGroups.map((g) => `<div class="taggroup" data-group="${esc(g.id)}">
+        <div class="row" style="margin-bottom:8px"><input type="text" class="grow" data-gname="${esc(g.id)}" value="${esc(g.name)}" aria-label="Group name" style="font-weight:700">
+          <button class="iconbtn" type="button" data-gdel="${esc(g.id)}" aria-label="Delete group">🗑</button></div>
+        <div class="chips wrapchips">${g.tags.map((t) => `<span class="tagchip">${esc(t.name)}<button type="button" data-tdel="${esc(t.id)}" aria-label="Remove ${esc(t.name)}">✕</button></span>`).join('')}</div>
+        <input type="text" data-tadd="${esc(g.id)}" placeholder="Add a tag and press Enter…" enterkeyhint="done" style="margin-top:6px">
+      </div>`).join('')}
+      <div class="row"><input type="text" id="newGroup" class="grow" placeholder="New tag group, e.g. Colours" enterkeyhint="done"><button type="button" class="btn" data-sact="add-group">Add</button></div>
+    </div>
+
+    <div class="card section">
+      <h3>🎨 Disciplines</h3>
+      ${state.disciplines.map((d) => `<div class="setrow" data-disc="${esc(d.id)}">
+        <input type="text" class="emoji" data-dfield="emoji" value="${esc(d.emoji)}" aria-label="Emoji">
+        <input type="text" class="grow" data-dfield="name" value="${esc(d.name)}" aria-label="Name">
+        <input type="color" data-dfield="color" value="${esc(d.color)}" aria-label="Colour">
+        <button class="iconbtn" type="button" data-ddel="${esc(d.id)}" aria-label="Delete discipline">🗑</button>
+      </div>`).join('')}
+      <button type="button" class="btn" data-sact="add-disc" style="margin-top:6px">＋ Add discipline</button>
+    </div>
+
+    <div class="card section">
+      <h3>⏱️ Effort sizes</h3>
+      <p class="small muted" style="margin-top:0">How many hours each size stands for. Used for the timeline estimates and for points.</p>
+      <div class="grid2">${SIZES.map((z) => `<label class="row"><b style="width:30px">${z}</b><input type="number" min="0.5" step="0.5" data-size="${z}" value="${esc(s.sizeHours[z])}" aria-label="Hours for ${z}"><span class="muted">h</span></label>`).join('')}
+      <label class="row" style="grid-column:1/-1"><span class="grow">Crafting hours per week</span><input type="number" min="0.5" step="0.5" id="hpw" value="${esc(s.hoursPerWeek)}" style="width:100px"></label></div>
+    </div>
+
+    <div class="card section">
+      <h3>🏆 Rewards &amp; look</h3>
+      <label class="setrow"><input type="checkbox" id="setStreak" ${s.streak ? 'checked' : ''}><span class="grow">Show weekly streak</span></label>
+      <label class="setrow"><input type="checkbox" id="setCelebrate" ${s.celebrate ? 'checked' : ''}><span class="grow">Celebrate finished projects with confetti</span></label>
+      <div class="setrow"><span class="grow">Theme</span>
+        <select id="setTheme" style="width:150px">${[['auto', 'Match phone'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<option value="${k}" ${s.theme === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    </div>
+
+    <div class="card section">
+      <h3>🛟 Snapshots</h3>
+      <p class="small muted" style="margin-top:0">Craftboard saves every change straight away. Each time you close the app or switch away from it, it also keeps a snapshot, up to the last ${MAX_SNAPSHOTS}. Restore one if something went wrong.</p>
+      <div id="snaps" class="small muted">Loading…</div>
+    </div>
+
+    <div class="card section">
+      <h3>💾 Backup file</h3>
+      <p class="small muted" style="margin-top:0">Snapshots live on this phone only. For an extra safe copy (including photos), export a backup file now and then and keep it in Google Drive.</p>
+      <div class="row" style="flex-wrap:wrap">
+        <button type="button" class="btn" data-sact="export">⬇️ Export backup</button>
+        <button type="button" class="btn" data-sact="import">⬆️ Import backup</button>
+      </div>
+      <p class="small muted" id="storageInfo" style="margin-bottom:0"></p>
+    </div>
+    <p class="small muted" style="text-align:center">Craftboard · your data stays on this device</p>`;
+  renderSnapshots();
+  storageInfo();
+}
+async function renderSnapshots() {
+  const box = $('#snaps'); if (!box) return;
+  const list = (await snapAll()).sort((a, b) => b.id - a.id);
+  box.innerHTML = list.length ? list.map((sn) => `<div class="snap"><div class="grow"><b style="color:var(--text)">${esc(fmtDateTime(sn.time))}</b><br>${esc(sn.label)} · ${sn.count} project${sn.count === 1 ? '' : 's'}</div>
+      <button type="button" class="btn" data-restore="${sn.id}">Restore</button></div>`).join('')
+    : 'No snapshots yet. The first one is made when you close the app.';
+}
+async function storageInfo() {
+  const el = $('#storageInfo'); if (!el || !navigator.storage) return;
+  try {
+    const [est, persisted] = await Promise.all([navigator.storage.estimate(), navigator.storage.persisted ? navigator.storage.persisted() : false]);
+    el.textContent = `Using ${(est.usage / 1048576).toFixed(1)} MB on this device. ${persisted ? 'Storage is protected from automatic clean-up ✓' : 'Install the app to protect its storage from automatic clean-up.'}`;
+  } catch (e) { /* not available */ }
+}
+const settingsView = $('#view');
+settingsView.addEventListener('change', (e) => {
+  if (ui.tab !== 'settings') return;
+  const t = e.target, s = state.settings;
+  if (t.dataset.size) s.sizeHours[t.dataset.size] = Math.max(0.5, +t.value || 1);
+  else if (t.id === 'hpw') s.hoursPerWeek = Math.max(0.5, +t.value || 5);
+  else if (t.id === 'setStreak') s.streak = t.checked;
+  else if (t.id === 'setCelebrate') s.celebrate = t.checked;
+  else if (t.id === 'setTheme') { s.theme = t.value; applyTheme(); }
+  else if (t.dataset.gname) { const g = state.tagGroups.find((x) => x.id === t.dataset.gname); if (g) g.name = t.value.trim() || g.name; }
+  else if (t.dataset.dfield) {
+    const d = discById(t.closest('[data-disc]').dataset.disc);
+    if (d) d[t.dataset.dfield] = t.value.trim() || d[t.dataset.dfield];
+  } else return;
+  commit(); renderLevelPill();
+});
+settingsView.addEventListener('keydown', (e) => {
+  if (ui.tab !== 'settings' || e.key !== 'Enter') return;
+  const t = e.target;
+  if (t.dataset.tadd && t.value.trim()) {
+    e.preventDefault();
+    const g = state.tagGroups.find((x) => x.id === t.dataset.tadd);
+    g.tags.push({ id: uid(), name: t.value.trim() });
+    commit(); renderSettings(settingsView).then(() => $(`[data-tadd="${g.id}"]`)?.focus());
+  } else if (t.id === 'newGroup') { e.preventDefault(); addGroup(); }
+});
+function addGroup() {
+  const i = $('#newGroup'); const name = i.value.trim(); if (!name) return;
+  state.tagGroups.push({ id: uid(), name, tags: [] });
+  commit(); renderSettings(settingsView);
+}
+settingsView.addEventListener('click', async (e) => {
+  if (ui.tab !== 'settings') return;
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tdel) {
+    const id = b.dataset.tdel;
+    const used = state.projects.filter((p) => p.tags.includes(id)).length;
+    if (used && !(await confirmBox('Remove tag?', `It is used on ${used} project${used === 1 ? '' : 's'}. It will be removed from them.`, 'Remove', true))) return;
+    state.tagGroups.forEach((g) => (g.tags = g.tags.filter((t) => t.id !== id)));
+    state.projects.forEach((p) => (p.tags = p.tags.filter((t) => t !== id)));
+    commit(); return renderSettings(settingsView);
+  }
+  if (b.dataset.gdel) {
+    const g = state.tagGroups.find((x) => x.id === b.dataset.gdel);
+    if (!(await confirmBox(`Delete "${g.name}"?`, 'The group and all its tags will be removed from your projects.', 'Delete', true))) return;
+    const ids = g.tags.map((t) => t.id);
+    state.tagGroups = state.tagGroups.filter((x) => x !== g);
+    state.projects.forEach((p) => (p.tags = p.tags.filter((t) => !ids.includes(t))));
+    if (ui.group === 'tg:' + g.id) ui.group = 'status';
+    commit(); return renderSettings(settingsView);
+  }
+  if (b.dataset.ddel) {
+    const d = discById(b.dataset.ddel);
+    const used = state.projects.filter((p) => p.disciplineId === d.id).length;
+    if (!(await confirmBox(`Delete "${d.name}"?`, used ? `${used} project${used === 1 ? '' : 's'} will have no discipline.` : 'This discipline is not used yet.', 'Delete', true))) return;
+    state.disciplines = state.disciplines.filter((x) => x !== d);
+    commit(); return renderSettings(settingsView);
+  }
+  if (b.dataset.sact === 'add-group') return addGroup();
+  if (b.dataset.sact === 'add-disc') {
+    const palette = ['#e0625a', '#5b7fd6', '#2f9e8f', '#d98a1c', '#8e5bc7', '#d1588f'];
+    state.disciplines.push({ id: uid(), name: 'New discipline', emoji: '🖌️', color: palette[state.disciplines.length % palette.length] });
+    commit(); await renderSettings(settingsView);
+    const rows = $$('[data-disc] [data-dfield="name"]'); rows[rows.length - 1].select();
+    return;
+  }
+  if (b.dataset.sact === 'export') return exportBackup();
+  if (b.dataset.sact === 'import') return $('#importInput').click();
+  if (b.dataset.restore) {
+    const sn = (await snapAll()).find((x) => String(x.id) === b.dataset.restore);
+    if (!sn) return;
+    if (!(await confirmBox('Restore snapshot?', `Go back to ${fmtDateTime(sn.time)}. Your current state is kept as a snapshot first, so you can undo this.`, 'Restore'))) return;
+    await takeSnapshot('Before restore', true);
+    state = normalizeState(JSON.parse(sn.data));
+    lastSnapJSON = JSON.stringify(state);
+    await flush(); applyTheme(); renderView();
+    toast('Snapshot restored');
+  }
+});
+
+/* ---------- backup file ---------- */
+async function exportBackup() {
+  toast('Preparing backup…');
+  const photos = {};
+  for (const p of state.projects) for (const id of p.photos) {
+    const b = await photoGet(id);
+    if (b) photos[id] = await blobToDataURL(b);
+  }
+  const data = { app: 'craftboard', version: 1, exported: new Date().toISOString(), state, photos };
+  const name = `craftboard-backup-${todayISO()}.json`;
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  const file = new File([blob], name, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Craftboard backup' }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast('Backup saved to Downloads');
+}
+$('#importInput').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  let data;
+  try { data = JSON.parse(await f.text()); } catch (err) { return toast('That file is not a Craftboard backup'); }
+  if (!data || data.app !== 'craftboard' || !data.state || !Array.isArray(data.state.projects)) return toast('That file is not a Craftboard backup');
+  if (!(await confirmBox('Import backup?', `This replaces your current data with the backup from ${fmtDateTime(Date.parse(data.exported) || Date.now())} (${data.state.projects.length} projects). Your current state is kept as a snapshot first.`, 'Import'))) return;
+  await takeSnapshot('Before import', true);
+  for (const [id, url] of Object.entries(data.photos || {})) {
+    try { await photoPut(id, await dataURLToBlob(url)); } catch (err) { /* skip broken photo */ }
+  }
+  state = normalizeState(data.state);
+  lastSnapJSON = JSON.stringify(state);
+  await flush(); applyTheme(); renderView();
+  toast('Backup imported');
+});
+
+/* =====================================================================
+   Sharing from Instagram (and other apps) into Craftboard
+   ===================================================================== */
+function handleShare() {
+  const qs = new URLSearchParams(location.search);
+  const title = qs.get('title') || '', text = qs.get('text') || '', url = qs.get('url') || '';
+  if (!title && !text && !url) return;
+  history.replaceState(null, '', location.pathname);
+  const all = [title, text, url].join('\n');
+  const link = url || (all.match(/https?:\/\/[^\s]+/) || [''])[0];
+  const caption = [title, text].join('\n').replace(link, '').trim();
+  const fromIG = /instagram\.com/i.test(link);
+  const p = newProject({ link, status: 'idea', title: '' });
+  openProject(p.id, { caption, captionOpen: true, focusTitle: true });
+  toast(fromIG ? 'Instagram idea saved: give it a name' : 'Idea saved: give it a name');
+}
+
+/* =====================================================================
+   Start
+   ===================================================================== */
+(async function start() {
+  try {
+    const saved = await kvGet('state');
+    state = normalizeState(saved);
+    if (!saved) await flush();
+    const snaps = (await snapAll()).sort((a, b) => b.id - a.id);
+    lastSnapJSON = snaps.length ? snaps[0].data : JSON.stringify(state);
+  } catch (e) {
+    toast('Storage is not available, so changes will not be kept.');
+  }
+  applyTheme();
+  renderView();
+  handleShare();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  setTimeout(() => cleanupPhotos().catch(() => {}), 3000);
+})();
+
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch((err) => console.error('Service worker registration failed', err)));
+}
+</script>
+</body>
+</html>

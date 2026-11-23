@@ -28,6 +28,7 @@ jobs:
           mkdir _site
           cp index.html _site/
           cp -r paint-98 _site/
+          cp -r craftboard _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: '_site'

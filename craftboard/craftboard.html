@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Craftboard</title>
 <meta name="description" content="All your creative projects and ideas in one place.">
-<meta name="app-version" content="2.0.0">
+<meta name="app-version" content="2.1.0">
 <meta name="theme-color" content="#b8466e">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -15,7 +15,7 @@
   color-scheme:light;
   --bg:#faf6f1; --surface:#ffffff; --surface2:#f3ece4; --text:#2b2228; --muted:#7a6d74;
   --border:#e7ddd3; --accent:#b8466e; --accent-soft:#f6e1ea; --on-accent:#ffffff;
-  --good:#2f9e6e; --warn:#c97a10; --bad:#cf3f36; --gold:#e0a21b;
+  --good:#2f9e6e; --warn:#c97a10; --bad:#cf3f36; --gold:#e0a21b; --px-neutral:repeating-linear-gradient(45deg,#c9bcb0 0 2px,#ffffff 2px 5px);
   --grad:linear-gradient(135deg,#d9577f,#6c3282);
   --shadow:0 1px 2px rgba(60,30,40,.06),0 4px 14px rgba(60,30,40,.07);
   --radius:16px;
@@ -25,14 +25,14 @@
     color-scheme:dark;
     --bg:#18141a; --surface:#231e25; --surface2:#2e2830; --text:#f3ecf0; --muted:#a99ba4;
     --border:#3a3239; --accent:#e27aa0; --accent-soft:#3d2531; --on-accent:#1c1118;
-    --good:#4cc493; --warn:#e8a64a; --bad:#ef6a60; --gold:#f2c04b; --shadow:none;
+    --good:#4cc493; --warn:#e8a64a; --bad:#ef6a60; --gold:#f2c04b; --shadow:none; --px-neutral:repeating-linear-gradient(45deg,#7a6d74 0 2px,#231e25 2px 5px);
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#18141a; --surface:#231e25; --surface2:#2e2830; --text:#f3ecf0; --muted:#a99ba4;
   --border:#3a3239; --accent:#e27aa0; --accent-soft:#3d2531; --on-accent:#1c1118;
-  --good:#4cc493; --warn:#e8a64a; --bad:#ef6a60; --gold:#f2c04b; --shadow:none;
+  --good:#4cc493; --warn:#e8a64a; --bad:#ef6a60; --gold:#f2c04b; --shadow:none; --px-neutral:repeating-linear-gradient(45deg,#7a6d74 0 2px,#231e25 2px 5px);
 }
 *{box-sizing:border-box;}
 html,body{margin:0;}
@@ -213,7 +213,7 @@ label.field{display:block;font-size:.82rem;color:var(--muted);margin:0 0 4px;fon
 .bcard .t{font-weight:650;font-size:.93rem;}
 .bcard .m{font-size:.78rem;color:var(--muted);margin:2px 0 6px;}
 .bcard.lifted{opacity:.3;}
-.ghost{position:fixed;left:0;top:0;z-index:70;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.3);rotate:2deg;}
+.dragghost{position:fixed;left:0;top:0;z-index:70;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.3);rotate:2deg;}
 .col-empty{font-size:.82rem;color:var(--muted);text-align:center;padding:18px 6px;border:2px dashed var(--border);border-radius:12px;}
 
 /* ---------- calendar ---------- */
@@ -360,6 +360,38 @@ details.caption[open] summary::after{content:"▴";}
 .viewer .vbar{display:flex;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;}
 .viewer .vbar button{color:#fff;}
 canvas.confetti{position:fixed;inset:0;z-index:60;pointer-events:none;}
+/* ---------- daily check-in, surprise, worked days ---------- */
+.checkin{padding:14px;margin:10px 0 4px;gap:12px;}
+.checkin h3{margin:0;font-size:1rem;}
+.checkin .lbl{font-size:.8rem;color:var(--muted);font-weight:700;margin:12px 0 6px;}
+.moods{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.mood{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:1.25rem;min-height:58px;}
+.mood span{font-size:.68rem;color:var(--muted);font-weight:600;}
+.mood[aria-pressed="true"]{background:var(--mc);border-color:var(--text);}
+.mood[aria-pressed="true"] span{color:#2b2228;}
+.surprise .why{font-size:.82rem;color:var(--accent);font-weight:700;margin-bottom:8px;}
+.worked{margin:2px 0 14px;padding:10px 12px;background:var(--surface2);border-radius:12px;}
+.minigrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px;}
+.minigrid .dow{font-size:.62rem;text-align:center;color:var(--muted);font-weight:700;}
+.minigrid i{aspect-ratio:1.6/1;border-radius:3px;background:var(--surface);border:1px solid var(--border);}
+.minigrid i.today{outline:2px solid var(--accent);outline-offset:-1px;}
+.wbar{display:flex;gap:1px;height:4px;width:70%;}
+.wbar i{flex:1;border-radius:2px;}
+/* ---------- year in pixels (bullet journal style) ---------- */
+.bujo-title{font-family:"Dancing Script","Segoe Script","Brush Script MT","Snell Roundhand",cursive;font-size:2.1rem;text-align:center;line-height:1.1;margin-top:2px;}
+.bujo-sub{text-align:center;font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin:2px 0 10px;}
+.pixels{display:grid;grid-template-columns:20px repeat(12,minmax(0,1fr));gap:2px;margin-top:12px;}
+.pixels .h{text-align:center;font-size:.66rem;font-weight:700;letter-spacing:.06em;color:var(--muted);padding-bottom:2px;}
+.pixels .dn{font-size:.58rem;color:var(--muted);text-align:right;padding-right:4px;align-self:center;}
+.px{aspect-ratio:1.5/1;border:1px solid var(--border);border-radius:2px;background:var(--surface);padding:0;min-width:0;}
+.px.none{border-color:transparent;background:transparent;}
+.px.future{opacity:.45;}
+.px.sel{outline:2px solid var(--text);outline-offset:0;}
+.pxinfo{text-align:center;margin:10px 0 4px;min-height:1.3em;}
+.key{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;margin-top:10px;border-top:1px solid var(--border);padding-top:10px;}
+.key .keyh{grid-column:1/-1;font-size:.72rem;letter-spacing:.25em;font-weight:700;color:var(--muted);}
+.key span{display:flex;align-items:center;gap:8px;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;min-width:0;}
+.key i{width:18px;height:12px;border:1px solid var(--border);border-radius:2px;flex:none;}
 @media (min-width:600px){ .stats{grid-template-columns:repeat(6,1fr);} .col{flex-basis:300px;} }
 @media (prefers-reduced-motion: reduce){ .sheet,.sheet.open,.pcard{transition:none;} }
 </style>
@@ -521,6 +553,19 @@ const SEEDS = {
 };
 const DISC_DEFAULT_SIZE = { painting: 'M', drawing: 'S', crochet: 'L', knitting: 'L', embroidery: 'M', puzzling: 'M', linocut: 'S', sewing: 'M' };
 
+/* Moods for the daily check-in, in soft bullet-journal colours */
+const MOODS = [
+  { id: 'happy', label: 'Happy', emoji: '😊', color: '#f7b8c9' },
+  { id: 'calm', label: 'Calm', emoji: '😌', color: '#bfe3f0' },
+  { id: 'excited', label: 'Excited', emoji: '🤩', color: '#fbe9a6' },
+  { id: 'proud', label: 'Proud', emoji: '😎', color: '#d9c6f2' },
+  { id: 'inspired', label: 'Inspired', emoji: '💡', color: '#c3e8cf' },
+  { id: 'tired', label: 'Tired', emoji: '😴', color: '#d8d4d2' },
+  { id: 'stressed', label: 'Stressed', emoji: '😬', color: '#f8cf8f' },
+  { id: 'frustrated', label: 'Frustrated', emoji: '😤', color: '#f3a5a5' },
+];
+const moodById = (id) => MOODS.find((m) => m.id === id);
+
 function defaultState() {
   const tg = (name, role, tags) => ({ id: uid(), name, role, tags: tags.map((t) => ({ id: uid(), name: t })) });
   return {
@@ -551,8 +596,10 @@ function defaultState() {
       theme: 'auto',
       accent: 'raspberry',
       tourDone: false,
+      lastBackup: 0,
     },
     activity: [],
+    days: {},
   };
 }
 function blankProject() {
@@ -574,6 +621,8 @@ function normalizeState(s) {
   if (!Array.isArray(out.disciplines)) out.disciplines = d.disciplines;
   if (!Array.isArray(out.tagGroups)) out.tagGroups = d.tagGroups;
   if (!Array.isArray(out.activity)) out.activity = [];
+  if (!out.days || typeof out.days !== 'object' || Array.isArray(out.days)) out.days = {};
+  for (const k of Object.keys(out.days)) { const e = out.days[k]; if (!e || !Array.isArray(e.projects)) delete out.days[k]; }
   out.tagGroups.forEach((g) => {
     if (!g.role) g.role = /whom|person|people|wie/i.test(g.name) ? 'person' : /occasion|season|gelegenheid/i.test(g.name) ? 'occasion' : /product|result|eind/i.test(g.name) ? 'product' : '';
   });
@@ -611,9 +660,11 @@ function pointsFor(p) {
   const bonus = early ? Math.round(base * 0.25) : 0;
   return { base, bonus, total: base + bonus };
 }
-function logActivity() {
+/* Records that you crafted today, and (when given) on which project. */
+function logActivity(p) {
   const t = todayISO();
   if (!state.activity.includes(t)) { state.activity.push(t); if (state.activity.length > 800) state.activity.shift(); }
+  if (p) { const e = dayEntry(t, true); if (!e.projects.includes(p.id)) e.projects.push(p.id); }
 }
 function streakWeeks() {
   const weeks = new Set(state.activity.map((d) => toISO(mondayOf(parseISO(d)))));
@@ -622,6 +673,27 @@ function streakWeeks() {
   let n = 0;
   while (weeks.has(toISO(w))) { n++; w = addDays(w, -7); }
   return n;
+}
+/* ---------- daily check-in: which projects you worked on and how it felt ---------- */
+function dayEntry(iso, create) { if (!state.days[iso] && create) state.days[iso] = { projects: [], mood: '' }; return state.days[iso]; }
+function cleanDay(iso) { const e = state.days[iso]; if (e && !e.projects.length && !e.mood) delete state.days[iso]; }
+function workedDays(p) { return Object.keys(state.days).filter((d) => state.days[d].projects.includes(p.id)).sort(); }
+function toggleWorkedToday(p) {
+  const t = todayISO(); const e = dayEntry(t, true);
+  if (e.projects.includes(p.id)) { e.projects = e.projects.filter((x) => x !== p.id); cleanDay(t); }
+  else logActivity(p);
+  touch(p);
+}
+/* Occasion and season words that fit a date, e.g. "christmas" and "winter" in December */
+function occasionWords(d) {
+  const m = d.getMonth() + 1, day = d.getDate();
+  const occ = []; // a month ahead, so there is time to make it
+  if (m === 11 || (m === 12 && day <= 26)) occ.push('christmas', 'xmas', 'kerst', 'kerstmis');
+  if (m === 2 || m === 3 || m === 4) occ.push('easter', 'pasen');
+  const season = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][m - 1];
+  occ.push(season, ({ spring: 'lente', summer: 'zomer', autumn: 'herfst', winter: 'winter' })[season]);
+  if (season === 'autumn') occ.push('fall');
+  return occ;
 }
 const isGift = (p) => p.tags.some((id) => { const g = groupOfTag(id); const t = tagById(id); return g && g.role === 'person' && t && !/^(myself|me|mezelf|mijzelf|ikzelf)$/i.test(t.name.trim()); });
 
@@ -1153,7 +1225,7 @@ function applyStatus(p, s) {
   if (p.status === 'done' && s !== 'done') { p.endDate = ''; p.actualSize = ''; }
   p.status = s;
   const today = todayISO();
-  if (s === 'active') { if (!p.startDate || p.startDate > today) p.startDate = today; logActivity(); }
+  if (s === 'active') { if (!p.startDate || p.startDate > today) p.startDate = today; logActivity(p); }
   if (s === 'planned' && !p.startDate) { const g = suggestStart(p); p.startDate = g.date; p.auto.startDate = true; p.hints.start = g.why; }
   touch(p);
 }
@@ -1166,7 +1238,7 @@ function tickStep(p, i, checked) {
   const st = p.steps[i]; if (!st) return false;
   st.done = checked;
   if (checked) {
-    logActivity();
+    logActivity(p);
     if (p.status === 'idea' || p.status === 'planned') { p.status = 'active'; if (!p.startDate || p.startDate > todayISO()) p.startDate = todayISO(); }
   }
   touch(p);
@@ -1186,7 +1258,7 @@ function finishProject(p) {
   if (!p.endDate) p.endDate = todayISO();
   if (!p.startDate) p.startDate = p.endDate;
   p.actualSize = p.actualSize || p.size;
-  logActivity();
+  logActivity(p);
   touch(p); flush();
   applyTheme(); refresh();
   buzz([30, 50, 80]);
@@ -1344,6 +1416,12 @@ async function doInstall() {
 function nudges() {
   const out = [];
   const today = todayISO(), t = parseISO(today);
+  if (state.projects.length && !(ui.backupSnooze && ui.backupSnooze > today)) {
+    const last = state.settings.lastBackup || 0;
+    const since = last || Math.min(...state.projects.map((p) => p.created));
+    const days = Math.floor((Date.now() - since) / 864e5);
+    if (days >= 30) out.push({ p: null, pr: -1, ico: '💾', text: `${last ? `Your last backup was <b>${days} days ago</b>.` : "You haven't made a backup yet."} Save one to Google Drive so your projects are safe if something happens to this phone.`, acts: [['backup', 'Back up now'], ['backuplater', 'Next week']] });
+  }
   for (const p of state.projects) {
     if (p.status === 'done' || (p.snoozeUntil && p.snoozeUntil > today)) continue;
     const nm = esc(p.title || 'Untitled');
@@ -1362,6 +1440,8 @@ function nudges() {
   return out.sort((a, b) => a.pr - b.pr).slice(0, 3);
 }
 function nudgeAction(p, a) {
+  if (a === 'backup') return exportBackup();
+  if (a === 'backuplater') { ui.backupSnooze = toISO(addDays(new Date(), 7)); saveUI(); return renderView(); }
   if (a === 'open') return openProject(p.id);
   if (a === 'snooze') return undoable('Snoozed for a week', () => { p.snoozeUntil = toISO(addDays(new Date(), 7)); touch(p); });
   if (a === 'due+7') return undoable('Due date moved a week', () => { p.dueDate = toISO(addDays(new Date(), 7)); touch(p); });
@@ -1413,6 +1493,85 @@ function quickAdd(text) {
     if (r.status !== 'idea') applyStatus(p, r.status);
   });
 }
+function checkinCard() {
+  const t = todayISO(); const e = state.days[t];
+  const has = e && (e.projects.length || e.mood);
+  if (!has && ui.checkinHidden === t) return `<div style="margin:6px 0"><button type="button" class="btn ghost" data-ci="show">📓 Check in for today</button></div>`;
+  if (has && ui.checkinOpen !== t) {
+    const ps = e.projects.map(proj).filter(Boolean);
+    const m = moodById(e.mood);
+    return `<div class="card checkin row"><div style="font-size:1.6rem">📓</div><div class="grow"><b>Today's check-in</b><div class="small muted">${ps.map((p) => esc((discById(p.disciplineId)?.emoji || '•') + ' ' + (p.title || 'Untitled'))).join(', ') || 'No project picked'}${m ? ` · ${m.emoji} ${esc(m.label)}` : ''}</div></div><button type="button" class="btn small" data-ci="edit">Edit</button></div>`;
+  }
+  const chosen = e ? e.projects : [];
+  const cand = state.projects.filter((p) => chosen.includes(p.id) || p.status === 'active' || (p.pinned && p.status !== 'done') || (p.status === 'planned' && p.startDate && p.startDate <= t))
+    .sort((a, b) => (chosen.includes(b.id) - chosen.includes(a.id)) || (b.updated - a.updated));
+  const others = state.projects.filter((p) => !cand.includes(p) && p.status !== 'done');
+  return `<div class="card checkin">
+    <div class="row"><h3 class="grow">📓 Daily check-in</h3>${has ? `<button type="button" class="btn ghost small" data-ci="close">Done ✓</button>` : `<button type="button" class="btn ghost small" data-ci="hide">Not today</button>`}</div>
+    <div class="lbl">What did you work on today?</div>
+    <div class="chips wrapchips">${cand.map((p) => `<button type="button" class="chip" data-cip="${esc(p.id)}" aria-pressed="${chosen.includes(p.id)}">${esc(discById(p.disciplineId)?.emoji || '•')} ${esc(p.title || 'Untitled')}</button>`).join('')}
+      ${others.length ? `<select class="chip" data-ci-other aria-label="Another project" style="width:auto;padding:4px 10px"><option value="">＋ Other project…</option>${others.map((p) => `<option value="${esc(p.id)}">${esc(p.title || 'Untitled')}</option>`).join('')}</select>` : ''}
+      ${!cand.length && !others.length ? '<span class="small muted">Add a project first.</span>' : ''}</div>
+    <div class="lbl">How did crafting feel?</div>
+    <div class="moods">${MOODS.map((m) => `<button type="button" class="mood" data-cim="${m.id}" aria-pressed="${e?.mood === m.id}" style="--mc:${m.color}">${m.emoji}<span>${esc(m.label)}</span></button>`).join('')}</div>
+  </div>`;
+}
+function bindCheckin(v) {
+  const t = todayISO();
+  $$('[data-ci]', v).forEach((b) => (b.onclick = () => {
+    const a = b.dataset.ci;
+    if (a === 'show') { ui.checkinHidden = ''; ui.checkinOpen = t; }
+    if (a === 'hide') ui.checkinHidden = t;
+    if (a === 'edit') ui.checkinOpen = t;
+    if (a === 'close') ui.checkinOpen = '';
+    saveUI(); renderView();
+  }));
+  const pick = (id) => {
+    const p = proj(id); if (!p) return;
+    const e = dayEntry(t, true);
+    ui.checkinOpen = t; saveUI();
+    if (e.projects.includes(id)) { e.projects = e.projects.filter((x) => x !== id); cleanDay(t); }
+    else { logActivity(p); buzz(8); }
+    touch(p); renderView();
+  };
+  $$('[data-cip]', v).forEach((b) => (b.onclick = () => pick(b.dataset.cip)));
+  const sel = $('[data-ci-other]', v); if (sel) sel.onchange = () => { if (sel.value) pick(sel.value); };
+  $$('[data-cim]', v).forEach((b) => (b.onclick = () => {
+    const e = dayEntry(t, true);
+    e.mood = e.mood === b.dataset.cim ? '' : b.dataset.cim;
+    ui.checkinOpen = t; saveUI();
+    if (e.mood) { logActivity(); buzz(8); }
+    cleanDay(t); commit(); renderView();
+  }));
+}
+
+/* ---------- surprise me: no repeats until every idea was shown, seasonal and older ideas first ---------- */
+let surprise = null, surpriseWhy = '';
+function pickSurprise(ideas) {
+  let seen = (ui.surpriseSeen || []).filter((id) => ideas.some((p) => p.id === id));
+  let pool = ideas.filter((p) => !seen.includes(p.id) && p.id !== surprise);
+  if (!pool.length) { seen = []; pool = ideas.filter((p) => p.id !== surprise); if (!pool.length) pool = ideas; }
+  const season = occasionWords(new Date());
+  const scored = pool.map((p) => {
+    const age = Math.max(0, (Date.now() - p.created) / 864e5);
+    const fits = p.tags.some((id) => season.includes(norm(tagById(id)?.name))) || tagWords(p.title).some((w) => season.includes(w));
+    return { p, age, fits, w: 1 + Math.min(age, 365) / 60 + (fits ? 4 : 0) };
+  });
+  let r = Math.random() * scored.reduce((a, x) => a + x.w, 0);
+  let pick = scored[scored.length - 1];
+  for (const x of scored) { r -= x.w; if (r <= 0) { pick = x; break; } }
+  seen.push(pick.p.id); ui.surpriseSeen = seen; saveUI();
+  surprise = pick.p.id;
+  const ageTxt = pick.age < 14 ? 'saved recently' : pick.age < 60 ? `waiting for ${Math.round(pick.age / 7)} weeks` : `waiting for ${Math.round(pick.age / 30)} months`;
+  const parts = [pick.fits ? 'fits the season' : '', ageTxt].filter(Boolean).join(' · ');
+  surpriseWhy = parts.charAt(0).toUpperCase() + parts.slice(1);
+}
+function surpriseCard(ideas) {
+  const p = surprise && proj(surprise);
+  if (!p || p.status !== 'idea') return `<div class="card section row"><div class="grow small muted">Can't choose what to make next?</div><button type="button" class="btn" data-sp="again">🎲 Surprise me</button></div>`;
+  return `<div class="card section surprise"><div class="why">🎲 ${esc(surpriseWhy)}</div>${projectCard(p, { noswipe: true })}
+    <div class="row" style="margin-top:10px">${ideas.length > 1 ? `<button type="button" class="btn grow" data-sp="again">🎲 Another one</button>` : ''}<button type="button" class="btn primary grow" data-sp="plan">🗓️ Plan it</button></div></div>`;
+}
 function renderToday(v) {
   const h = new Date().getHours();
   const hello = h < 6 ? 'Hello, night owl' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
@@ -1428,9 +1587,10 @@ function renderToday(v) {
   v.innerHTML = `
     <div class="hello"><h2>${hello} 👋</h2><div class="muted small">${esc(new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }))}</div></div>
     ${quickBox('quick')}
+    ${checkinCard()}
     ${installPrompt ? `<div class="card install"><div style="font-size:2rem">📲</div><div class="grow"><b>Install Craftboard</b><div class="small muted">Open it from your home screen and share Instagram posts to it.</div></div><button type="button" class="btn primary" id="installBtn">Install</button></div>` : ''}
     ${nd.length ? `<div class="sec-h"><h2>💬 Nudges</h2></div>${nd.map((n, i) => `<div class="card nudge"><div class="ico">${n.ico}</div><div class="grow"><div>${n.text}</div>
-        <div class="acts">${n.acts.map(([a, l]) => `<button type="button" class="btn small ${a === 'open' || a === 'start' ? 'primary' : ''}" data-nudge="${i}" data-na="${a}">${esc(l)}</button>`).join('')}</div></div></div>`).join('')}` : ''}
+        <div class="acts">${n.acts.map(([a, l]) => `<button type="button" class="btn small ${a === 'open' || a === 'start' || a === 'backup' ? 'primary' : ''}" data-nudge="${i}" data-na="${a}">${esc(l)}</button>`).join('')}</div></div></div>`).join('')}` : ''}
     ${pinned.length ? `<div class="sec-h"><h2>📌 Pinned</h2></div><div class="plist">${pinned.map((p) => projectCard(p)).join('')}</div>` : ''}
     <div class="sec-h"><h2>🔨 Working on</h2></div>
     ${working.length ? `<div class="plist">${working.map((p) => projectCard(p)).join('')}</div>`
@@ -1440,11 +1600,16 @@ function renderToday(v) {
     <div class="card section">${ch.map((c) => `<div class="challenge ${c.done ? 'done' : ''}"><div class="ico">${c.done ? '✅' : c.ico}</div>
       <div class="grow"><div class="t small">${esc(c.text)}</div><div class="row" style="margin-top:4px"><div class="bar grow"><i style="width:${(c.value / c.target) * 100}%"></i></div><span class="small muted">${c.value}/${c.target}</span></div></div></div>`).join('')}</div>
     ${ideas.length ? `<div class="sec-h"><h2>💡 ${plural(ideas.length, 'idea')} waiting</h2></div>
-      <div class="card section row"><div class="grow small muted">Can't choose what to make next?</div><button type="button" class="btn" id="surprise">🎲 Surprise me</button></div>` : ''}`;
+${surpriseCard(ideas)}` : ''}`;
   bindQuick(v, 'quick');
   hydratePhotos(v);
   if ($('#installBtn', v)) $('#installBtn', v).onclick = doInstall;
-  if ($('#surprise', v)) $('#surprise', v).onclick = () => { buzz(10); openProject(ideas[(Math.random() * ideas.length) | 0].id); };
+  bindCheckin(v);
+  $$('[data-sp]', v).forEach((b) => (b.onclick = () => {
+    if (b.dataset.sp === 'again') { buzz(10); pickSurprise(ideas); return renderView(); }
+    const p = proj(surprise); surprise = null;
+    if (p) moveStatus(p, 'planned');
+  }));
   $$('[data-nudge]', v).forEach((b) => (b.onclick = () => nudgeAction(nd[+b.dataset.nudge].p, b.dataset.na)));
 }
 
@@ -1571,7 +1736,7 @@ function setupBoardDrag(board) {
     const { card, x, y } = lp; lp = null;
     const r = card.getBoundingClientRect();
     const g = card.cloneNode(true);
-    g.classList.add('ghost'); g.style.width = r.width + 'px';
+    g.classList.add('dragghost'); g.style.width = r.width + 'px';
     document.body.appendChild(g);
     card.classList.add('lifted');
     board.classList.add('dragging');
@@ -1623,6 +1788,7 @@ function calEvents() {
     else add(p.dueDate, 'due', p);
     if (p.startDate && p.status !== 'idea') add(p.startDate, 'start', p);
   }
+  for (const [day, e] of Object.entries(state.days)) for (const id of e.projects) { const p = proj(id); if (p) add(day, 'worked', p); }
   return ev;
 }
 function renderCalendar(box) {
@@ -1638,14 +1804,16 @@ function renderCalendar(box) {
     const d = addDays(start, i); const iso = toISO(d);
     if (i % 7 === 0 && i >= 28 && d.getMonth() !== m - 1) break;
     const es = ev.get(iso) || [];
-    const marks = es.slice(0, 4).map((e) => {
+    const markEs = es.filter((e) => e.type !== 'worked');
+    const wcols = [...new Set(es.filter((e) => e.type === 'worked').map((e) => discById(e.p.disciplineId)?.color || '#8a7f86'))];
+    const marks = markEs.slice(0, 4).map((e) => {
       const col = discById(e.p.disciplineId)?.color || '#8a7f86';
       return `<i class="mk ${e.type}${e.type === 'due' && iso < today ? ' over' : ''}" style="background:${esc(e.type === 'done' ? 'var(--gold)' : col)}"></i>`;
-    }).join('') + (es.length > 4 ? `<span>+${es.length - 4}</span>` : '');
-    cells += `<button type="button" class="day ${d.getMonth() !== m - 1 ? 'other' : ''} ${iso === today ? 'today' : ''}" data-day="${iso}" aria-pressed="${iso === ui.calDay}" aria-label="${esc(fmtDate(iso, true))}${es.length ? ', ' + plural(es.length, 'item') : ''}"><span class="n">${d.getDate()}</span><span class="marks">${marks}</span></button>`;
+    }).join('') + (markEs.length > 4 ? `<span>+${markEs.length - 4}</span>` : '');
+    cells += `<button type="button" class="day ${d.getMonth() !== m - 1 ? 'other' : ''} ${iso === today ? 'today' : ''}" data-day="${iso}" aria-pressed="${iso === ui.calDay}" aria-label="${esc(fmtDate(iso, true))}${es.length ? ', ' + plural(es.length, 'item') : ''}"><span class="n">${d.getDate()}</span><span class="marks">${marks}</span>${wcols.length ? `<span class="wbar">${wcols.map((c) => `<i style="background:${esc(c)}"></i>`).join('')}</span>` : ''}</button>`;
   }
   const sel = ev.get(ui.calDay) || [];
-  const lab = { due: 'Due', start: 'Starts', done: 'Finished' };
+  const lab = { due: 'Due', start: 'Starts', done: 'Finished', worked: 'Worked on' };
   box.innerHTML = `
     <div class="calhead">
       <button type="button" class="iconbtn" data-cal="-1" aria-label="Previous month">‹</button>
@@ -1654,8 +1822,8 @@ function renderCalendar(box) {
       <button type="button" class="btn small" data-cal="0">Today</button>
     </div>
     <div class="cal">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => `<div class="dow">${d}</div>`).join('')}${cells}</div>
-    <div class="calleg"><span><i class="mk due" style="background:var(--muted)"></i> Due</span><span><i class="mk start" style="background:var(--muted)"></i> Start</span><span><i class="mk done" style="background:var(--gold)"></i> Finished</span><span><i class="mk due over" style="background:var(--muted)"></i> Overdue</span></div>
-    <div class="group-h">${esc(fmtDate(ui.calDay, true))} <span class="muted">${sel.length ? plural(sel.length, 'item') : 'nothing planned'}</span></div>
+    <div class="calleg"><span><i class="mk due" style="background:var(--muted)"></i> Due</span><span><i class="mk start" style="background:var(--muted)"></i> Start</span><span><i class="mk done" style="background:var(--gold)"></i> Finished</span><span><i class="mk due over" style="background:var(--muted)"></i> Overdue</span><span><span class="wbar" style="width:16px"><i style="background:var(--muted)"></i></span> Worked on</span></div>
+    <div class="group-h">${esc(fmtDate(ui.calDay, true))}${moodById(state.days[ui.calDay]?.mood) ? ' ' + moodById(state.days[ui.calDay].mood).emoji : ''} <span class="muted">${sel.length ? plural(sel.length, 'item') : 'nothing planned'}</span></div>
     <div class="plist">${sel.map((e) => projectCard(e.p, { label: lab[e.type] })).join('')}</div>`;
   $$('[data-cal]', box).forEach((b) => (b.onclick = () => {
     const n = +b.dataset.cal;
@@ -1674,6 +1842,7 @@ let currentId = null;
 let captionDraft = '';
 let captionResult = null;
 let captionOpen = false;
+let expanded = new Set();
 const sheet = $('#sheet');
 
 function newProject(fields = {}) {
@@ -1713,6 +1882,7 @@ function openProject(id, opts = {}) {
   captionDraft = opts.caption || '';
   captionResult = null;
   captionOpen = !!opts.captionOpen;
+  expanded = new Set();
   if (!(history.state && history.state.sheet)) history.pushState({ sheet: true }, '');
   renderSheet(opts);
   sheet.scrollTop = 0;
@@ -1777,6 +1947,7 @@ function secProgress(p) {
   return `<div class="card section" id="secProgress">
       <div class="row" style="margin-bottom:8px"><h3 class="grow" style="margin:0">Progress</h3><span class="pct">${pr}%</span></div>
       <div class="bar" style="margin-bottom:12px"><i style="width:${pr}%"></i></div>
+      ${workedStrip(p)}
       ${stepRows}
       <div class="listrow"><span style="width:22px;text-align:center;color:var(--muted)">＋</span><input type="text" id="newStep" class="grow" placeholder="Add a step…" enterkeyhint="done" aria-label="New step"></div>
       ${p.status === 'done' ? '' : p.steps.length ? `<p class="small muted" style="margin:6px 0 0">Progress is worked out from the ticked steps.</p>` :
@@ -1789,6 +1960,7 @@ function secProgress(p) {
     </div>`;
 }
 function secMaterials(p) {
+  if (!isShown(p, 'materials')) return '<div id="secMaterials" class="hidden"></div>';
   const sug = suggestMaterials(p);
   return `<div class="card section" id="secMaterials">
       <h3>Materials</h3>
@@ -1804,6 +1976,7 @@ function secMaterials(p) {
     </div>`;
 }
 function secLink(p) {
+  if (!isShown(p, 'link')) return '<div id="secLink" class="hidden"></div>';
   const cr = captionResult;
   const src = p.link ? linkSource(p.link) : null;
   return `<div class="card section" id="secLink">
@@ -1830,6 +2003,7 @@ function secLink(p) {
     </div>`;
 }
 function secPhotos(p) {
+  if (!isShown(p, 'photos')) return '<div id="secPhotos" class="hidden"></div>';
   return `<div class="card section" id="secPhotos">
       <h3>Photos</h3>
       <div class="photos">
@@ -1846,6 +2020,43 @@ function secTags(p) {
       <button type="button" class="btn" data-act="manage-tags">Manage tags</button>
     </div>`;
 }
+function workedStrip(p) {
+  if (p.status === 'idea') return '';
+  const wd = workedDays(p); const set = new Set(wd);
+  const t = todayISO(); const on = set.has(t);
+  const col = discById(p.disciplineId)?.color || 'var(--accent)';
+  const start = addDays(mondayOf(new Date()), -28);
+  let cells = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d) => `<span class="dow">${d}</span>`).join('');
+  for (let i = 0; i < 35; i++) {
+    const iso = toISO(addDays(start, i));
+    cells += `<i class="${iso === t ? 'today' : ''}" style="${set.has(iso) ? `background:${col};border-color:${col}` : iso > t ? 'opacity:.35' : ''}" title="${esc(fmtDate(iso, true))}"></i>`;
+  }
+  return `<div class="worked"><div class="row"><div class="grow small"><b>${plural(wd.length, 'day')}</b> worked on${wd.length ? ` · last ${esc(fmtDate(wd[wd.length - 1]))}` : ''}</div>
+      ${p.status === 'done' ? '' : `<button type="button" class="btn small ${on ? 'primary' : ''}" data-act="worked" aria-pressed="${on}">${on ? '✓ Worked on today' : '✋ Worked on it today'}</button>`}</div>
+      <div class="minigrid" role="img" aria-label="Days worked on in the last 5 weeks">${cells}</div></div>`;
+}
+const FOLD = [['materials', '🧵 Materials'], ['link', '🔗 Link & caption'], ['photos', '📷 Photos'], ['notes', '📝 Notes']];
+function isShown(p, k) {
+  if (expanded.has(k)) return true;
+  if (k === 'materials') return p.materials.length > 0;
+  if (k === 'link') return !!(p.link || captionDraft || captionOpen || captionResult);
+  if (k === 'photos') return p.photos.length > 0;
+  return !!p.notes;
+}
+function secNotes(p) {
+  if (!isShown(p, 'notes')) return '<div id="secNotes" class="hidden"></div>';
+  return `<div class="card section" id="secNotes">
+      <h3>Notes</h3>
+      <textarea id="fNotes" placeholder="Ideas, pattern notes, colours…" aria-label="Notes">${esc(p.notes)}</textarea>
+    </div>`;
+}
+function secMore(p) {
+  const hidden = FOLD.filter(([k]) => !isShown(p, k));
+  if (!hidden.length) return '<div id="secMore"></div>';
+  const sugMat = suggestMaterials(p).length;
+  return `<div class="card section" id="secMore"><div class="small muted" style="font-weight:700;margin-bottom:8px">Add more</div>
+    <div class="chips wrapchips">${hidden.map(([k, l]) => `<button type="button" class="chip" data-expand="${k}">＋ ${l}${k === 'materials' && sugMat ? ' ✨' : ''}</button>`).join('')}</div></div>`;
+}
 function renderSheet(opts = {}) {
   const p = proj(currentId);
   if (!p) return;
@@ -1859,11 +2070,7 @@ function renderSheet(opts = {}) {
     <div class="seg" role="group" aria-label="Status" style="margin:10px 0 14px">
       ${STATUS.map((s) => `<button type="button" data-setstatus="${s.id}" aria-pressed="${p.status === s.id}">${s.emoji}<br>${s.label}</button>`).join('')}
     </div>
-    ${secMeta(p)}${secProgress(p)}${secMaterials(p)}${secLink(p)}${secPhotos(p)}${secTags(p)}
-    <div class="card section">
-      <h3>Notes</h3>
-      <textarea id="fNotes" placeholder="Ideas, pattern notes, colours…" aria-label="Notes">${esc(p.notes)}</textarea>
-    </div>
+    ${secProgress(p)}${secMeta(p)}${secMaterials(p)}${secLink(p)}${secPhotos(p)}${secNotes(p)}${secMore(p)}${secTags(p)}
     <p class="small muted" style="text-align:center">Created ${esc(fmtDate(toISO(new Date(p.created))))} · changes are saved automatically</p>`;
   hydratePhotos($('#sheetBody'));
   sheet.scrollTop = keep;
@@ -1907,7 +2114,7 @@ $('#sheetBody').addEventListener('change', (e) => {
   else if (t.id === 'fActual') p.actualSize = t.value;
   else if (t.id === 'fDue') p.dueDate = t.value;
   else if (t.id === 'fHasDue') p.dueDate = t.checked ? (p.dueDate || toISO(addDays(new Date(), 14))) : '';
-  else if (t.id === 'fProg') logActivity();
+  else if (t.id === 'fProg') logActivity(p);
   else if (t.id === 'fLink') { /* redraw to show the Open button and source */ }
   else if (t.id === 'fTitle') { clearTimeout(autoTimer); applyAuto(p); touch(p); return refreshAutoParts(); }
   else if (t.dataset.stepCheck) {
@@ -1956,6 +2163,15 @@ sheet.addEventListener('click', (e) => {
   const p = proj(currentId); if (!p) return;
   if (act === 'pin') return togglePin(p);
   if (act === 'menu') return projectMenu(p);
+  if (act === 'worked') { toggleWorkedToday(p); buzz(8); return renderSheet(); }
+  if (b.dataset.expand) {
+    const k = b.dataset.expand;
+    expanded.add(k); renderSheet();
+    const f = { materials: '#newMat', link: '#fLink', notes: '#fNotes' }[k];
+    if (f) setTimeout(() => { const el = $(f); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } }, 30);
+    if (k === 'photos') $('#photoInput').click();
+    return;
+  }
   if (b.dataset.setstatus) return moveStatus(p, b.dataset.setstatus);
   if (act === 'finish') return finishProject(p);
   if (act === 'reopen') return moveStatus(p, 'active');
@@ -2012,7 +2228,7 @@ $('#photoInput').addEventListener('change', async (e) => {
       p.photos.push(id);
     } catch (err) { toast('Could not add that photo'); }
   }
-  logActivity();
+  logActivity(p);
   touch(p); renderSheet();
   toast(files.length > 1 ? `${files.length} photos added` : 'Photo added');
 });
@@ -2292,6 +2508,15 @@ $('#wrapped').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.wact === 'close') return history.back();
   if (b.dataset.wyear) { wrappedYear = +b.dataset.wyear; renderWrapped(); }
+  if (b.dataset.pxmode) { ui.pixMode = b.dataset.pxmode; saveUI(); const st = $('#wrapped').scrollTop; renderWrapped(); $('#wrapped').scrollTop = st; return; }
+  if (b.dataset.px) {
+    $$('.px.sel', $('#wrapped')).forEach((x) => x.classList.remove('sel')); b.classList.add('sel');
+    const iso = b.dataset.px; const e = state.days[iso];
+    const ps = e ? e.projects.map(proj).filter(Boolean) : []; const m = e && moodById(e.mood);
+    const crafted = ps.length || m || state.activity.includes(iso);
+    $('#pxInfo').innerHTML = `<b style="color:var(--text)">${esc(fmtDate(iso, true))}</b> · ${crafted ? [ps.map((p) => esc((discById(p.disciplineId)?.emoji || '') + ' ' + (p.title || 'Untitled'))).join(', ') || 'Crafted', m ? m.emoji + ' ' + esc(m.label) : ''].filter(Boolean).join(' · ') : 'No crafting'}`;
+    return;
+  }
   if (b.dataset.wopen) { const id = b.dataset.wopen; $('#wrapped').classList.remove('open'); openProject(id); }
 });
 function longestRun(weeks) {
@@ -2321,6 +2546,57 @@ function monthChart(counts) {
     s += `<text x="${x + bw / 2}" y="${base + 18}" text-anchor="middle" font-size="11" fill="var(--muted)">${names[i]}</text></g>`;
   });
   return s + '</svg>';
+}
+const pastel = (c) => `color-mix(in srgb, ${c} 62%, white)`;
+function pixelsTile(y) {
+  const mode = ui.pixMode === 'mood' ? 'mood' : 'disc';
+  const now = todayISO();
+  const usedDisc = new Map();
+  let cells = '<span></span>' + 'JFMAMJJASOND'.split('').map((c) => `<span class="h">${c}</span>`).join('');
+  for (let d = 1; d <= 31; d++) {
+    cells += `<span class="dn">${d}</span>`;
+    for (let m = 0; m < 12; m++) {
+      const dt = new Date(+y, m, d);
+      if (dt.getMonth() !== m) { cells += '<span class="px none"></span>'; continue; }
+      const iso = toISO(dt); const e = state.days[iso];
+      const crafted = (e && (e.projects.length || e.mood)) || state.activity.includes(iso);
+      let bg = '';
+      if (crafted) {
+        if (mode === 'mood') bg = e && e.mood ? moodById(e.mood).color : 'var(--px-neutral)';
+        else {
+          const ds = [...new Set((e ? e.projects : []).map((id) => discById(proj(id)?.disciplineId)).filter(Boolean))];
+          ds.forEach((x) => usedDisc.set(x.id, x));
+          bg = !ds.length ? 'var(--px-neutral)' : ds.length === 1 ? pastel(ds[0].color) : `linear-gradient(135deg,${pastel(ds[0].color)} 50%,${pastel(ds[1].color)} 50%)`;
+        }
+      }
+      cells += `<button type="button" class="px${iso > now ? ' future' : ''}" data-px="${iso}"${bg ? ` style="background:${bg}"` : ''} aria-label="${esc(fmtDate(iso, true))}${crafted ? ', crafted' : ''}"></button>`;
+    }
+  }
+  const key = mode === 'mood' ? MOODS.map((m) => [m.color, `${m.emoji} ${m.label}`]) : [...usedDisc.values()].map((d) => [pastel(d.color), `${d.emoji} ${d.name}`]);
+  key.push(['var(--px-neutral)', mode === 'mood' ? 'No mood picked' : 'Crafted']);
+  return `<div class="card wtile wide">
+    <div class="bujo-title">Year in Pixels</div><div class="bujo-sub">crafting tracker · ${y}</div>
+    <div class="seg" style="max-width:290px;margin:0 auto">${[['disc', 'By discipline'], ['mood', 'By mood']].map(([k, l]) => `<button type="button" data-pxmode="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>
+    <div class="pixels">${cells}</div>
+    <div class="pxinfo small muted" id="pxInfo">Tap a square to see that day.</div>
+    <div class="key"><div class="keyh">KEY</div>${key.map(([c, l]) => `<span><i style="background:${c}"></i>${esc(l)}</span>`).join('')}</div>
+  </div>`;
+}
+function checkinTiles(y) {
+  const yDays = Object.entries(state.days).filter(([d]) => d.startsWith(y));
+  const crafted = new Set([...state.activity.filter((d) => d.startsWith(y)), ...yDays.filter(([, e]) => e.projects.length || e.mood).map(([d]) => d)]);
+  if (!crafted.size) return '';
+  const projDays = new Map();
+  yDays.forEach(([, e]) => e.projects.forEach((id) => projDays.set(id, (projDays.get(id) || 0) + 1)));
+  const topProj = [...projDays.entries()].map(([id, n]) => [proj(id), n]).filter((x) => x[0]).sort((a, b) => b[1] - a[1])[0];
+  const wdCount = Array(7).fill(0); crafted.forEach((d) => wdCount[(parseISO(d).getDay() + 6) % 7]++);
+  const wdName = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][wdCount.indexOf(Math.max(...wdCount))];
+  const moodCount = {}; yDays.forEach(([, e]) => { if (e.mood) moodCount[e.mood] = (moodCount[e.mood] || 0) + 1; });
+  const topMood = Object.entries(moodCount).sort((a, b) => b[1] - a[1])[0];
+  const m = topMood && moodById(topMood[0]);
+  return `<div class="card wtile"><div class="k">Days crafted</div><div class="v">📓 ${crafted.size}</div><div class="s">mostly on ${wdName}s</div></div>
+    ${m ? `<div class="card wtile"><div class="k">Most common mood</div><div class="v">${m.emoji} ${esc(m.label)}</div><div class="s">${plural(topMood[1], 'day')}</div></div>` : ''}
+    ${topProj ? `<button type="button" class="card wtile" data-wopen="${esc(topProj[0].id)}" style="text-align:left"><div class="k">Most worked on</div><div class="v" style="font-size:1.1rem">${esc(discById(topProj[0].disciplineId)?.emoji || '✨')} ${esc(topProj[0].title || 'Untitled')}</div><div class="s">${plural(topProj[1], 'day')}</div></button>` : ''}`;
 }
 function renderWrapped() {
   const y = String(wrappedYear);
@@ -2352,6 +2628,8 @@ function renderWrapped() {
     <div class="whead"><div class="small" style="opacity:.9">Your year in crafts</div><h2>${y}: ${done.length ? `${plural(done.length, 'project')} finished 🎉` : 'your story starts here ✨'}</h2>
       <div class="small" style="margin-top:6px;opacity:.95">${done.length ? `About ${hours} hours of making and ${pts} points earned.` : 'Finish a project and it shows up here.'}</div></div>
     <div class="wgrid">
+      ${pixelsTile(y)}
+      ${checkinTiles(y)}
       <div class="card wtile"><div class="k">Finished</div><div class="v">🏆 ${done.length}</div><div class="s">${plural(ideas, 'new idea')} saved</div></div>
       <div class="card wtile"><div class="k">Hours of making</div><div class="v">⏱️ ~${hours}</div><div class="s">${(hours / 52).toFixed(1)} h a week on average</div></div>
       <div class="card wtile"><div class="k">Points earned</div><div class="v">⭐ ${pts}</div><div class="s">${plural(chDone, 'challenge')} completed</div></div>
@@ -2445,6 +2723,7 @@ async function renderSettings(v) {
         <button type="button" class="btn" data-sact="export">⬇️ Export backup</button>
         <button type="button" class="btn" data-sact="import">⬆️ Import backup</button>
       </div>
+      <p class="small muted" style="margin-bottom:0">Last backup: <b>${s.lastBackup ? esc(fmtDateTime(s.lastBackup)) : 'never'}</b></p>
       <p class="small muted" id="storageInfo" style="margin-bottom:0"></p>
     </div>
 
@@ -2557,6 +2836,7 @@ view.addEventListener('click', async (e) => {
 });
 
 /* ---------- backup file ---------- */
+function markBackup() { state.settings.lastBackup = Date.now(); commit(); if (ui.tab === 'today' || ui.tab === 'settings') renderView(); }
 async function exportBackup() {
   toast('Preparing backup…');
   const photos = {};
@@ -2569,13 +2849,14 @@ async function exportBackup() {
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const file = new File([blob], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: 'Craftboard backup' }); return; }
+    try { await navigator.share({ files: [file], title: 'Craftboard backup' }); markBackup(); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  markBackup();
   toast('Backup saved to Downloads');
 }
 $('#importInput').addEventListener('change', async (e) => {

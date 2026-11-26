@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Craftboard</title>
 <meta name="description" content="All your creative projects and ideas in one place.">
-<meta name="app-version" content="2.3.0">
+<meta name="app-version" content="2.4.0">
 <meta name="theme-color" content="#b8466e">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -203,6 +203,8 @@ label.field{display:block;font-size:.82rem;color:var(--muted);margin:0 0 4px;fon
 
 /* ---------- board ---------- */
 .board{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin:0 -16px;padding-left:16px;padding-right:16px;scroll-padding:16px;}
+body.quick nav.tabs,body.quick .fab{display:none !important;}
+body.quick main{padding-bottom:calc(30px + env(safe-area-inset-bottom));}
 .board.dragging{scroll-snap-type:none;}
 .col{flex:0 0 78%;max-width:330px;scroll-snap-align:start;background:var(--surface2);border-radius:var(--radius);padding:10px;min-height:60vh;transition:box-shadow .15s;}
 .col.over{box-shadow:inset 0 0 0 3px var(--accent);}
@@ -1263,7 +1265,24 @@ $('#levelPill').onclick = () => setTab('trophies');
 $$('nav.tabs button').forEach((b) => (b.onclick = () => setTab(b.dataset.tab)));
 function setTab(t) { ui.tab = t; saveUI(); renderView(); window.scrollTo(0, 0); }
 
+/* Quick check-in: opened from the "Check in" app shortcut, shows only today's check-in. */
+let quickMode = false;
+function renderQuick(v) {
+  ciDate = '';
+  v.innerHTML = `<div class="hello"><h2>📓 Check in</h2><div class="muted small">${esc(new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }))}</div></div>
+    ${checkinCard(true)}
+    <button type="button" class="btn primary block" id="qcDone" style="margin-top:14px">Done ✓</button>
+    <p class="small muted" style="text-align:center;margin-top:10px">Everything is saved as you tap.</p>`;
+  bindCheckin(v);
+  $('#qcDone', v).onclick = () => {
+    const e = state.days[todayISO()];
+    leaveQuick();
+    toast(e && (e.projects.length || e.mood || e.rest) ? '📓 Check-in saved' : 'Nothing checked in for today');
+  };
+}
+function leaveQuick() { quickMode = false; document.body.classList.toggle('quick', false); ui.tab = 'today'; ui.checkinOpen = ''; saveUI(); renderView(); window.scrollTo(0, 0); }
 function renderView() {
+  if (quickMode) { document.body.classList.add('quick'); renderLevelPill(); return renderQuick($('#view')); }
   $$('nav.tabs button').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === ui.tab ? 'page' : 'false'));
   $('#fab').classList.toggle('hidden', ui.tab === 'settings' || ui.tab === 'trophies');
   renderLevelPill();
@@ -1638,16 +1657,16 @@ function lessonBanner() {
       ${went ? '' : `<button type="button" class="btn primary small" data-lesson="${esc(p.id)}">✓ I went</button>`}</div>`;
   }).join('');
 }
-function checkinCard() {
+function checkinCard(quick) {
   const d = ciDay(), t = todayISO(), isToday = d === t;
   const e = state.days[d];
   const has = e && (e.projects.length || e.mood || e.rest);
-  const miss = isToday ? missedYesterday() : null;
+  const miss = isToday && !quick ? missedYesterday() : null;
   const missLine = miss ? `<div class="missed small"><span class="grow">📓 You didn't check in yesterday (${esc(fmtDate(miss, true))}).</span><button type="button" class="btn ghost small" data-ci="goto" data-date="${miss}">Fill it in</button></div>` : '';
   const nav = `<div class="cinav"><button type="button" class="iconbtn" data-ci="prev" aria-label="Previous day" ${d <= ciMin() ? 'disabled style="opacity:.3"' : ''}>‹</button>
     <b>${esc(dayLabel(d))}</b><button type="button" class="iconbtn" data-ci="next" aria-label="Next day" ${isToday ? 'disabled style="opacity:.3"' : ''}>›</button>
     ${isToday ? '' : '<button type="button" class="btn ghost small" data-ci="today">Back to today</button>'}</div>`;
-  if (has && ui.checkinOpen !== d) {
+  if (!quick && has && ui.checkinOpen !== d) {
     const ps = e.projects.map(proj).filter(Boolean);
     const m = moodById(e.mood);
     const summary = e.rest ? 'Rest day' : (ps.map((p) => esc((discById(p.disciplineId)?.emoji || '•') + ' ' + (p.title || 'Untitled'))).join(', ') || 'No project picked') + (m ? ` · ${m.emoji} ${esc(m.label)}` : '');
@@ -1663,8 +1682,8 @@ function checkinCard() {
   return `${missLine}<div class="card checkin">
     <div class="row"><h3 class="grow">📓 Daily check-in</h3>
       ${canRest ? `<button type="button" class="chip" data-ci="rest" aria-pressed="${rest}">😴 Rest day</button>` : ''}
-      ${has ? `<button type="button" class="btn ghost small" data-ci="close">Done ✓</button>` : ''}</div>
-    ${nav}
+      ${has && !quick ? `<button type="button" class="btn ghost small" data-ci="close">Done ✓</button>` : ''}</div>
+    ${quick ? '' : nav}
     ${rest ? `<p class="small muted" style="margin:10px 0 0">Marked as a rest day. Rest days don't break your streak. Tap a project or mood if you did craft after all.</p>` : ''}
     <div class="lbl">What did you work on ${isToday ? 'today' : 'that day'}?</div>
     <div class="chips wrapchips">${cand.map((p) => `<button type="button" class="chip" data-cip="${esc(p.id)}" aria-pressed="${chosen.includes(p.id)}">${esc(discById(p.disciplineId)?.emoji || '•')} ${esc(p.title || 'Untitled')}${isLessonDay(p, d) ? ' 🎓' : ''}</button>`).join('')}
@@ -3191,6 +3210,7 @@ function handleLaunchParams() {
   }
   if (qs.get('tab')) { ui.tab = qs.get('tab'); if (qs.get('view')) ui.view = qs.get('view'); saveUI(); renderView(); }
   if (qs.get('new')) { const p = newProject({}); openProject(p.id, { focusTitle: true }); }
+  if (qs.get('checkin')) { quickMode = true; ciDate = ''; renderView(); }
   if (qs.get('quick')) { ui.tab = 'today'; renderView(); setTimeout(() => $('#quick')?.focus(), 250); }
 }
 
@@ -3210,7 +3230,7 @@ function handleLaunchParams() {
   applyTheme();
   renderView();
   handleLaunchParams();
-  if (!state.settings.tourDone && !state.projects.length) showTour();
+  if (!state.settings.tourDone && !state.projects.length && !quickMode) showTour();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   setTimeout(() => cleanupPhotos().catch(() => {}), 3000);
   setTimeout(checkUpdate, 4000);

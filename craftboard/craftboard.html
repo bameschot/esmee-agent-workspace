@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Craftboard</title>
 <meta name="description" content="All your creative projects and ideas in one place.">
-<meta name="app-version" content="2.1.0">
+<meta name="app-version" content="2.2.0">
 <meta name="theme-color" content="#b8466e">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -15,7 +15,7 @@
   color-scheme:light;
   --bg:#faf6f1; --surface:#ffffff; --surface2:#f3ece4; --text:#2b2228; --muted:#7a6d74;
   --border:#e7ddd3; --accent:#b8466e; --accent-soft:#f6e1ea; --on-accent:#ffffff;
-  --good:#2f9e6e; --warn:#c97a10; --bad:#cf3f36; --gold:#e0a21b; --px-neutral:repeating-linear-gradient(45deg,#c9bcb0 0 2px,#ffffff 2px 5px);
+  --good:#2f9e6e; --warn:#c97a10; --bad:#cf3f36; --gold:#e0a21b; --px-neutral:repeating-linear-gradient(45deg,#c9bcb0 0 2px,#ffffff 2px 5px); --toast-bg:#2b2228; --toast-fg:#ffffff; --toast-btn:#ffb3cd;
   --grad:linear-gradient(135deg,#d9577f,#6c3282);
   --shadow:0 1px 2px rgba(60,30,40,.06),0 4px 14px rgba(60,30,40,.07);
   --radius:16px;
@@ -25,14 +25,14 @@
     color-scheme:dark;
     --bg:#18141a; --surface:#231e25; --surface2:#2e2830; --text:#f3ecf0; --muted:#a99ba4;
     --border:#3a3239; --accent:#e27aa0; --accent-soft:#3d2531; --on-accent:#1c1118;
-    --good:#4cc493; --warn:#e8a64a; --bad:#ef6a60; --gold:#f2c04b; --shadow:none; --px-neutral:repeating-linear-gradient(45deg,#7a6d74 0 2px,#231e25 2px 5px);
+    --good:#4cc493; --warn:#e8a64a; --bad:#ef6a60; --gold:#f2c04b; --shadow:none; --px-neutral:repeating-linear-gradient(45deg,#7a6d74 0 2px,#231e25 2px 5px); --toast-bg:#f3ecf0; --toast-fg:#1c1118; --toast-btn:#a3305e;
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#18141a; --surface:#231e25; --surface2:#2e2830; --text:#f3ecf0; --muted:#a99ba4;
   --border:#3a3239; --accent:#e27aa0; --accent-soft:#3d2531; --on-accent:#1c1118;
-  --good:#4cc493; --warn:#e8a64a; --bad:#ef6a60; --gold:#f2c04b; --shadow:none; --px-neutral:repeating-linear-gradient(45deg,#7a6d74 0 2px,#231e25 2px 5px);
+  --good:#4cc493; --warn:#e8a64a; --bad:#ef6a60; --gold:#f2c04b; --shadow:none; --px-neutral:repeating-linear-gradient(45deg,#7a6d74 0 2px,#231e25 2px 5px); --toast-bg:#f3ecf0; --toast-fg:#1c1118; --toast-btn:#a3305e;
 }
 *{box-sizing:border-box;}
 html,body{margin:0;}
@@ -351,10 +351,10 @@ details.caption[open] summary::after{content:"▴";}
 .tour .dots i.on{background:var(--accent);width:20px;}
 .toast{
   position:fixed;left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:50;
-  margin:0 auto;max-width:440px;background:#2b2228;color:#fff;border-radius:12px;padding:10px 10px 10px 16px;
-  display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);
+  margin:0 auto;max-width:440px;background:var(--toast-bg);color:var(--toast-fg);border-radius:12px;padding:10px 10px 10px 16px;
+  display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.35);
 }
-.toast button{border:0;background:none;color:#ffb3cd;font-weight:700;padding:8px;}
+.toast button{border:0;background:none;color:var(--toast-btn);font-weight:700;padding:8px;}
 .viewer{position:fixed;inset:0;z-index:45;background:#000;display:flex;flex-direction:column;}
 .viewer img{flex:1;min-height:0;object-fit:contain;width:100%;}
 .viewer .vbar{display:flex;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;}
@@ -377,6 +377,16 @@ canvas.confetti{position:fixed;inset:0;z-index:60;pointer-events:none;}
 .minigrid i.today{outline:2px solid var(--accent);outline-offset:-1px;}
 .wbar{display:flex;gap:1px;height:4px;width:70%;}
 .wbar i{flex:1;border-radius:2px;}
+.cinav{display:flex;align-items:center;gap:4px;margin-top:6px;}
+.cinav b{min-width:120px;text-align:center;}
+.missed{display:flex;align-items:center;gap:8px;background:var(--accent-soft);border-radius:12px;padding:6px 6px 6px 12px;margin:10px 0 0;}
+.restdot,.px.rest{background:radial-gradient(circle,var(--muted) 0 2px,transparent 2.5px) var(--surface);}
+.chal{margin-top:20px;}
+.chal summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;}
+.chal summary::-webkit-details-marker{display:none;}
+.chal summary::after{content:"▾";color:var(--muted);}
+.chal[open] summary::after{content:"▴";}
+.chal[open] summary{margin-bottom:6px;}
 /* ---------- year in pixels (bullet journal style) ---------- */
 .bujo-title{font-family:"Dancing Script","Segoe Script","Brush Script MT","Snell Roundhand",cursive;font-size:2.1rem;text-align:center;line-height:1.1;margin-top:2px;}
 .bujo-sub{text-align:center;font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin:2px 0 10px;}
@@ -661,22 +671,42 @@ function pointsFor(p) {
   return { base, bonus, total: base + bonus };
 }
 /* Records that you crafted today, and (when given) on which project. */
-function logActivity(p) {
-  const t = todayISO();
-  if (!state.activity.includes(t)) { state.activity.push(t); if (state.activity.length > 800) state.activity.shift(); }
-  if (p) { const e = dayEntry(t, true); if (!e.projects.includes(p.id)) e.projects.push(p.id); }
+function logActivity(p, date) {
+  const t = date || todayISO();
+  if (!state.activity.includes(t)) { state.activity.push(t); state.activity.sort(); if (state.activity.length > 800) state.activity.shift(); }
+  const e = p || date ? dayEntry(t, true) : state.days[t];
+  if (e) delete e.rest;
+  if (p && !e.projects.includes(p.id)) e.projects.push(p.id);
 }
+/* Weeks that only had rest days don't count, but they don't break the streak either. */
+const restWeeks = () => new Set(Object.keys(state.days).filter((d) => state.days[d].rest).map((d) => toISO(mondayOf(parseISO(d)))));
 function streakWeeks() {
   const weeks = new Set(state.activity.map((d) => toISO(mondayOf(parseISO(d)))));
+  const rest = restWeeks();
   let w = mondayOf(new Date());
   if (!weeks.has(toISO(w))) w = addDays(w, -7); // this week isn't over yet: the streak is still alive
   let n = 0;
-  while (weeks.has(toISO(w))) { n++; w = addDays(w, -7); }
+  for (let i = 0; i < 600; i++) {
+    const k = toISO(w);
+    if (weeks.has(k)) n++; else if (!rest.has(k)) break;
+    w = addDays(w, -7);
+  }
   return n;
+}
+function yearBestStreak(y) {
+  const weeks = new Set(state.activity.filter((d) => d.startsWith(y)).map((d) => toISO(mondayOf(parseISO(d)))));
+  const rest = restWeeks();
+  const end = new Date(Math.min(new Date(+y, 11, 31), new Date()));
+  let best = 0, cur = 0;
+  for (let w = mondayOf(new Date(+y, 0, 1)); w <= end; w = addDays(w, 7)) {
+    const k = toISO(w);
+    if (weeks.has(k)) { cur++; best = Math.max(best, cur); } else if (!rest.has(k)) cur = 0;
+  }
+  return best;
 }
 /* ---------- daily check-in: which projects you worked on and how it felt ---------- */
 function dayEntry(iso, create) { if (!state.days[iso] && create) state.days[iso] = { projects: [], mood: '' }; return state.days[iso]; }
-function cleanDay(iso) { const e = state.days[iso]; if (e && !e.projects.length && !e.mood) delete state.days[iso]; }
+function cleanDay(iso) { const e = state.days[iso]; if (e && !e.projects.length && !e.mood && !e.rest) delete state.days[iso]; }
 function workedDays(p) { return Object.keys(state.days).filter((d) => state.days[d].projects.includes(p.id)).sort(); }
 function toggleWorkedToday(p) {
   const t = todayISO(); const e = dayEntry(t, true);
@@ -1152,6 +1182,8 @@ function restoreFrom(json) {
   if (currentId && !proj(currentId)) { sheet.classList.remove('open'); currentId = null; }
   refresh();
 }
+/* Small changes that are easy to reverse by hand: save and redraw, with at most a short message. */
+function quiet(label, fn) { fn(); commit(); applyTheme(); refresh(); if (label) toast(label); }
 function undoable(label, fn) {
   const before = JSON.stringify(state);
   const r = fn();
@@ -1313,7 +1345,7 @@ async function projectMenu(p) {
   if (v === 'tpl') return saveTemplate(p);
   if (v === 'del') return deleteProject(p);
 }
-function togglePin(p) { undoable(p.pinned ? 'Unpinned' : '📌 Pinned to the top', () => { p.pinned = !p.pinned; touch(p); }); }
+function togglePin(p) { quiet(p.pinned ? 'Unpinned' : '📌 Pinned to the top', () => { p.pinned = !p.pinned; touch(p); }); }
 function duplicateProject(p) {
   const copy = Object.assign(blankProject(), {
     title: p.title + ' (again)', disciplineId: p.disciplineId, size: p.actualSize || p.size, tags: [...p.tags],
@@ -1326,7 +1358,7 @@ function duplicateProject(p) {
 async function saveTemplate(p) {
   const name = await promptBox('Save as template', 'Template name', p.title || 'My template');
   if (!name) return;
-  undoable(`📄 Template "${name}" saved`, () => state.templates.push({
+  quiet(`📄 Template "${name}" saved`, () => state.templates.push({
     id: uid(), name, disciplineId: p.disciplineId, size: p.actualSize || p.size, tags: [...p.tags],
     steps: p.steps.map((s) => s.text), materials: p.materials.map((m) => m.text), notes: p.notes,
   }));
@@ -1413,6 +1445,14 @@ async function doInstall() {
   installPrompt = null; renderView();
 }
 
+/* The last day you worked on a project (from check-ins), falling back to its start or last change */
+function lastWorked(p) {
+  const wd = workedDays(p);
+  if (wd.length) return parseISO(wd[wd.length - 1]);
+  const u = new Date(p.updated); const day = new Date(u.getFullYear(), u.getMonth(), u.getDate());
+  const st = parseISO(p.startDate);
+  return st && st > day ? st : day;
+}
 function nudges() {
   const out = [];
   const today = todayISO(), t = parseISO(today);
@@ -1430,9 +1470,9 @@ function nudges() {
     } else if (p.dueDate && daysBetween(t, parseISO(p.dueDate)) <= 3) {
       const n = daysBetween(t, parseISO(p.dueDate));
       out.push({ p, pr: 1, ico: '⏳', text: `<b>${nm}</b> is due ${n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`}. You're at ${progressOf(p)}%.`, acts: [['open', 'Open'], ['snooze', 'Later']] });
-    } else if (p.status === 'active' && daysBetween(new Date(p.updated), new Date()) >= 21) {
-      const w = Math.floor(daysBetween(new Date(p.updated), new Date()) / 7);
-      out.push({ p, pr: 2, ico: discById(p.disciplineId)?.emoji || '🧶', text: `Your <b>${nm}</b> hasn't moved for ${w} weeks. Fancy a little session?`, acts: [['open', 'Continue'], ['toidea', 'Back to ideas'], ['snooze', 'Snooze a week']] });
+    } else if (p.status === 'active' && daysBetween(lastWorked(p), t) >= 21) {
+      const w = Math.floor(daysBetween(lastWorked(p), t) / 7);
+      out.push({ p, pr: 2, ico: discById(p.disciplineId)?.emoji || '🧶', text: `You haven't worked on <b>${nm}</b> for ${w} weeks. Fancy a little session?`, acts: [['open', 'Continue'], ['toidea', 'Back to ideas'], ['snooze', 'Snooze a week']] });
     } else if (p.status === 'planned' && p.startDate && p.startDate < today) {
       out.push({ p, pr: 3, ico: '🚀', text: `<b>${nm}</b> was planned to start on ${esc(fmtDate(p.startDate))}.`, acts: [['start', 'Start now'], ['replan', 'New date'], ['snooze', 'Later']] });
     }
@@ -1443,7 +1483,7 @@ function nudgeAction(p, a) {
   if (a === 'backup') return exportBackup();
   if (a === 'backuplater') { ui.backupSnooze = toISO(addDays(new Date(), 7)); saveUI(); return renderView(); }
   if (a === 'open') return openProject(p.id);
-  if (a === 'snooze') return undoable('Snoozed for a week', () => { p.snoozeUntil = toISO(addDays(new Date(), 7)); touch(p); });
+  if (a === 'snooze') return quiet('Snoozed for a week', () => { p.snoozeUntil = toISO(addDays(new Date(), 7)); touch(p); });
   if (a === 'due+7') return undoable('Due date moved a week', () => { p.dueDate = toISO(addDays(new Date(), 7)); touch(p); });
   if (a === 'toidea') return moveStatus(p, 'idea');
   if (a === 'start') return moveStatus(p, 'active');
@@ -1493,22 +1533,59 @@ function quickAdd(text) {
     if (r.status !== 'idea') applyStatus(p, r.status);
   });
 }
+/* ---------- daily check-in card: today, or catch up on a day up to 31 days back ---------- */
+const CI_BACK = 31;
+let ciDate = '';
+const ciMin = () => toISO(addDays(parseISO(todayISO()), -CI_BACK));
+const canCheckIn = (iso) => iso <= todayISO() && iso >= ciMin();
+function ciDay() { if (!ciDate || !canCheckIn(ciDate)) ciDate = todayISO(); return ciDate; }
+function dayLabel(iso) {
+  const t = todayISO();
+  return iso === t ? 'Today' : iso === toISO(addDays(parseISO(t), -1)) ? 'Yesterday' : fmtDate(iso, true);
+}
+function missedYesterday() {
+  if (!state.projects.length) return null;
+  const y = toISO(addDays(parseISO(todayISO()), -1));
+  const first = Math.min(...state.projects.map((p) => p.created));
+  if (parseISO(y).getTime() + 864e5 <= first) return null; // the app wasn't in use yet
+  const e = state.days[y];
+  return e && (e.projects.length || e.mood || e.rest) ? null : y;
+}
+function openCheckin(date) {
+  ciDate = date; ui.checkinOpen = date; ui.tab = 'today'; saveUI();
+  if ($('#wrapped').classList.contains('open')) history.back();
+  renderView(); window.scrollTo(0, 0);
+  setTimeout(() => $('.checkin')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 120);
+}
 function checkinCard() {
-  const t = todayISO(); const e = state.days[t];
-  const has = e && (e.projects.length || e.mood);
-  if (!has && ui.checkinHidden === t) return `<div style="margin:6px 0"><button type="button" class="btn ghost" data-ci="show">📓 Check in for today</button></div>`;
-  if (has && ui.checkinOpen !== t) {
+  const d = ciDay(), t = todayISO(), isToday = d === t;
+  const e = state.days[d];
+  const has = e && (e.projects.length || e.mood || e.rest);
+  const miss = isToday ? missedYesterday() : null;
+  const missLine = miss ? `<div class="missed small"><span class="grow">📓 You didn't check in yesterday (${esc(fmtDate(miss, true))}).</span><button type="button" class="btn ghost small" data-ci="goto" data-date="${miss}">Fill it in</button></div>` : '';
+  const nav = `<div class="cinav"><button type="button" class="iconbtn" data-ci="prev" aria-label="Previous day" ${d <= ciMin() ? 'disabled style="opacity:.3"' : ''}>‹</button>
+    <b>${esc(dayLabel(d))}</b><button type="button" class="iconbtn" data-ci="next" aria-label="Next day" ${isToday ? 'disabled style="opacity:.3"' : ''}>›</button>
+    ${isToday ? '' : '<button type="button" class="btn ghost small" data-ci="today">Back to today</button>'}</div>`;
+  if (has && ui.checkinOpen !== d) {
     const ps = e.projects.map(proj).filter(Boolean);
     const m = moodById(e.mood);
-    return `<div class="card checkin row"><div style="font-size:1.6rem">📓</div><div class="grow"><b>Today's check-in</b><div class="small muted">${ps.map((p) => esc((discById(p.disciplineId)?.emoji || '•') + ' ' + (p.title || 'Untitled'))).join(', ') || 'No project picked'}${m ? ` · ${m.emoji} ${esc(m.label)}` : ''}</div></div><button type="button" class="btn small" data-ci="edit">Edit</button></div>`;
+    const summary = e.rest ? 'Rest day' : (ps.map((p) => esc((discById(p.disciplineId)?.emoji || '•') + ' ' + (p.title || 'Untitled'))).join(', ') || 'No project picked') + (m ? ` · ${m.emoji} ${esc(m.label)}` : '');
+    return `${missLine}<div class="card checkin"><div class="row"><div style="font-size:1.6rem">${e.rest ? '😴' : '📓'}</div><div class="grow"><b>${isToday ? "Today's check-in" : 'Check-in · ' + esc(dayLabel(d))}</b><div class="small muted">${summary}</div></div><button type="button" class="btn small" data-ci="edit">Edit</button></div>${nav}</div>`;
   }
   const chosen = e ? e.projects : [];
-  const cand = state.projects.filter((p) => chosen.includes(p.id) || p.status === 'active' || (p.pinned && p.status !== 'done') || (p.status === 'planned' && p.startDate && p.startDate <= t))
+  const activeOn = (p) => p.status !== 'idea' && ((p.startDate && p.startDate <= d && (p.status !== 'done' || (p.endDate || '') >= d)) || (p.status === 'active' && !p.startDate));
+  const cand = state.projects.filter((p) => chosen.includes(p.id) || activeOn(p) || (isToday && p.pinned && p.status !== 'done'))
     .sort((a, b) => (chosen.includes(b.id) - chosen.includes(a.id)) || (b.updated - a.updated));
-  const others = state.projects.filter((p) => !cand.includes(p) && p.status !== 'done');
-  return `<div class="card checkin">
-    <div class="row"><h3 class="grow">📓 Daily check-in</h3>${has ? `<button type="button" class="btn ghost small" data-ci="close">Done ✓</button>` : `<button type="button" class="btn ghost small" data-ci="hide">Not today</button>`}</div>
-    <div class="lbl">What did you work on today?</div>
+  const others = state.projects.filter((p) => !cand.includes(p)).sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+  const rest = !!(e && e.rest);
+  const canRest = !chosen.length && !(e && e.mood);
+  return `${missLine}<div class="card checkin">
+    <div class="row"><h3 class="grow">📓 Daily check-in</h3>
+      ${canRest ? `<button type="button" class="chip" data-ci="rest" aria-pressed="${rest}">😴 Rest day</button>` : ''}
+      ${has ? `<button type="button" class="btn ghost small" data-ci="close">Done ✓</button>` : ''}</div>
+    ${nav}
+    ${rest ? `<p class="small muted" style="margin:10px 0 0">Marked as a rest day. Rest days don't break your streak. Tap a project or mood if you did craft after all.</p>` : ''}
+    <div class="lbl">What did you work on ${isToday ? 'today' : 'that day'}?</div>
     <div class="chips wrapchips">${cand.map((p) => `<button type="button" class="chip" data-cip="${esc(p.id)}" aria-pressed="${chosen.includes(p.id)}">${esc(discById(p.disciplineId)?.emoji || '•')} ${esc(p.title || 'Untitled')}</button>`).join('')}
       ${others.length ? `<select class="chip" data-ci-other aria-label="Another project" style="width:auto;padding:4px 10px"><option value="">＋ Other project…</option>${others.map((p) => `<option value="${esc(p.id)}">${esc(p.title || 'Untitled')}</option>`).join('')}</select>` : ''}
       ${!cand.length && !others.length ? '<span class="small muted">Add a project first.</span>' : ''}</div>
@@ -1517,31 +1594,39 @@ function checkinCard() {
   </div>`;
 }
 function bindCheckin(v) {
-  const t = todayISO();
+  const d = ciDay(), isToday = d === todayISO();
   $$('[data-ci]', v).forEach((b) => (b.onclick = () => {
     const a = b.dataset.ci;
-    if (a === 'show') { ui.checkinHidden = ''; ui.checkinOpen = t; }
-    if (a === 'hide') ui.checkinHidden = t;
-    if (a === 'edit') ui.checkinOpen = t;
-    if (a === 'close') ui.checkinOpen = '';
+    if (a === 'prev' || a === 'next') { ciDate = toISO(addDays(parseISO(d), a === 'prev' ? -1 : 1)); ui.checkinOpen = ''; }
+    if (a === 'today') { ciDate = ''; ui.checkinOpen = ''; }
+    if (a === 'goto') { ciDate = b.dataset.date; ui.checkinOpen = ciDate; }
+    if (a === 'edit') ui.checkinOpen = d;
+    if (a === 'close') { ui.checkinOpen = ''; if (!isToday) ciDate = ''; }
+    if (a === 'rest') {
+      const e = dayEntry(d, true);
+      if (e.rest) { delete e.rest; ui.checkinOpen = d; }
+      else { e.rest = true; ui.checkinOpen = ''; if (!isToday) ciDate = ''; buzz(8); }
+      cleanDay(d); commit();
+    }
     saveUI(); renderView();
   }));
   const pick = (id) => {
     const p = proj(id); if (!p) return;
-    const e = dayEntry(t, true);
-    ui.checkinOpen = t; saveUI();
-    if (e.projects.includes(id)) { e.projects = e.projects.filter((x) => x !== id); cleanDay(t); }
-    else { logActivity(p); buzz(8); }
-    touch(p); renderView();
+    const e = dayEntry(d, true);
+    ui.checkinOpen = d; saveUI();
+    if (e.projects.includes(id)) { e.projects = e.projects.filter((x) => x !== id); cleanDay(d); }
+    else { logActivity(p, d); buzz(8); }
+    if (isToday) touch(p); else commit(); // catching up on an old day doesn't count as changing the project today
+    renderView();
   };
   $$('[data-cip]', v).forEach((b) => (b.onclick = () => pick(b.dataset.cip)));
   const sel = $('[data-ci-other]', v); if (sel) sel.onchange = () => { if (sel.value) pick(sel.value); };
   $$('[data-cim]', v).forEach((b) => (b.onclick = () => {
-    const e = dayEntry(t, true);
+    const e = dayEntry(d, true);
     e.mood = e.mood === b.dataset.cim ? '' : b.dataset.cim;
-    ui.checkinOpen = t; saveUI();
-    if (e.mood) { logActivity(); buzz(8); }
-    cleanDay(t); commit(); renderView();
+    ui.checkinOpen = d; saveUI();
+    if (e.mood) { logActivity(null, d); buzz(8); }
+    cleanDay(d); commit(); renderView();
   }));
 }
 
@@ -1596,15 +1681,17 @@ function renderToday(v) {
     ${working.length ? `<div class="plist">${working.map((p) => projectCard(p)).join('')}</div>`
       : `<div class="card section muted small">Nothing in progress${ideas.length ? '. Swipe an idea to the right to plan it, or let Craftboard pick one below.' : '. Add an idea above to get going!'}</div>`}
     ${soon.length ? `<div class="sec-h"><h2>⏰ Coming up</h2></div><div class="plist">${soon.map((p) => projectCard(p)).join('')}</div>` : ''}
-    <div class="sec-h"><h2>🎯 ${esc(monthName)} challenges</h2><span class="small muted">+${CHALLENGE_POINTS} pts each</span></div>
-    <div class="card section">${ch.map((c) => `<div class="challenge ${c.done ? 'done' : ''}"><div class="ico">${c.done ? '✅' : c.ico}</div>
-      <div class="grow"><div class="t small">${esc(c.text)}</div><div class="row" style="margin-top:4px"><div class="bar grow"><i style="width:${(c.value / c.target) * 100}%"></i></div><span class="small muted">${c.value}/${c.target}</span></div></div></div>`).join('')}</div>
+    <details class="card section chal" ${ui.chOpen ? 'open' : ''}><summary><span class="grow">🎯 <b>${esc(monthName)} challenges</b></span><span class="small muted">${ch.filter((c) => c.done).length} of ${ch.length} done</span></summary>
+    ${ch.map((c) => `<div class="challenge ${c.done ? 'done' : ''}"><div class="ico">${c.done ? '✅' : c.ico}</div>
+      <div class="grow"><div class="t small">${esc(c.text)}</div><div class="row" style="margin-top:4px"><div class="bar grow"><i style="width:${(c.value / c.target) * 100}%"></i></div><span class="small muted">${c.value}/${c.target}</span></div></div></div>`).join('')}
+    <p class="small muted" style="margin:6px 0 0">+${CHALLENGE_POINTS} points for each challenge you complete.</p></details>
     ${ideas.length ? `<div class="sec-h"><h2>💡 ${plural(ideas.length, 'idea')} waiting</h2></div>
 ${surpriseCard(ideas)}` : ''}`;
   bindQuick(v, 'quick');
   hydratePhotos(v);
   if ($('#installBtn', v)) $('#installBtn', v).onclick = doInstall;
   bindCheckin(v);
+  const chal = $('.chal', v); if (chal) chal.addEventListener('toggle', () => { ui.chOpen = chal.open; saveUI(); });
   $$('[data-sp]', v).forEach((b) => (b.onclick = () => {
     if (b.dataset.sp === 'again') { buzz(10); pickSurprise(ideas); return renderView(); }
     const p = proj(surprise); surprise = null;
@@ -1810,7 +1897,7 @@ function renderCalendar(box) {
       const col = discById(e.p.disciplineId)?.color || '#8a7f86';
       return `<i class="mk ${e.type}${e.type === 'due' && iso < today ? ' over' : ''}" style="background:${esc(e.type === 'done' ? 'var(--gold)' : col)}"></i>`;
     }).join('') + (markEs.length > 4 ? `<span>+${markEs.length - 4}</span>` : '');
-    cells += `<button type="button" class="day ${d.getMonth() !== m - 1 ? 'other' : ''} ${iso === today ? 'today' : ''}" data-day="${iso}" aria-pressed="${iso === ui.calDay}" aria-label="${esc(fmtDate(iso, true))}${es.length ? ', ' + plural(es.length, 'item') : ''}"><span class="n">${d.getDate()}</span><span class="marks">${marks}</span>${wcols.length ? `<span class="wbar">${wcols.map((c) => `<i style="background:${esc(c)}"></i>`).join('')}</span>` : ''}</button>`;
+    cells += `<button type="button" class="day ${d.getMonth() !== m - 1 ? 'other' : ''} ${iso === today ? 'today' : ''}" data-day="${iso}" aria-pressed="${iso === ui.calDay}" aria-label="${esc(fmtDate(iso, true))}${es.length ? ', ' + plural(es.length, 'item') : ''}"><span class="n">${d.getDate()}</span><span class="marks">${marks}${state.days[iso]?.rest ? '<span aria-label="Rest day">💤</span>' : ''}</span>${wcols.length ? `<span class="wbar">${wcols.map((c) => `<i style="background:${esc(c)}"></i>`).join('')}</span>` : ''}</button>`;
   }
   const sel = ev.get(ui.calDay) || [];
   const lab = { due: 'Due', start: 'Starts', done: 'Finished', worked: 'Worked on' };
@@ -1823,7 +1910,8 @@ function renderCalendar(box) {
     </div>
     <div class="cal">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => `<div class="dow">${d}</div>`).join('')}${cells}</div>
     <div class="calleg"><span><i class="mk due" style="background:var(--muted)"></i> Due</span><span><i class="mk start" style="background:var(--muted)"></i> Start</span><span><i class="mk done" style="background:var(--gold)"></i> Finished</span><span><i class="mk due over" style="background:var(--muted)"></i> Overdue</span><span><span class="wbar" style="width:16px"><i style="background:var(--muted)"></i></span> Worked on</span></div>
-    <div class="group-h">${esc(fmtDate(ui.calDay, true))}${moodById(state.days[ui.calDay]?.mood) ? ' ' + moodById(state.days[ui.calDay].mood).emoji : ''} <span class="muted">${sel.length ? plural(sel.length, 'item') : 'nothing planned'}</span></div>
+    <div class="group-h">${esc(fmtDate(ui.calDay, true))}${moodById(state.days[ui.calDay]?.mood) ? ' ' + moodById(state.days[ui.calDay].mood).emoji : ''} <span class="muted">${sel.length ? plural(sel.length, 'item') : state.days[ui.calDay]?.rest ? 'rest day 😴' : 'nothing planned'}</span></div>
+    ${canCheckIn(ui.calDay) ? `<button type="button" class="btn small" data-cicheck="${ui.calDay}" style="margin:0 4px 10px">✏️ Check in for this day</button>` : ''}
     <div class="plist">${sel.map((e) => projectCard(e.p, { label: lab[e.type] })).join('')}</div>`;
   $$('[data-cal]', box).forEach((b) => (b.onclick = () => {
     const n = +b.dataset.cal;
@@ -1831,6 +1919,7 @@ function renderCalendar(box) {
     else { const d = new Date(y, m - 1 + n, 1); ui.calMonth = monthKey(d); }
     renderCalendar(box);
   }));
+  $$('[data-cicheck]', box).forEach((b) => (b.onclick = () => openCheckin(b.dataset.cicheck)));
   $$('[data-day]', box).forEach((b) => (b.onclick = () => { ui.calDay = b.dataset.day; ui.calMonth = b.dataset.day.slice(0, 7); renderCalendar(box); }));
   hydratePhotos(box);
 }
@@ -2118,10 +2207,8 @@ $('#sheetBody').addEventListener('change', (e) => {
   else if (t.id === 'fLink') { /* redraw to show the Open button and source */ }
   else if (t.id === 'fTitle') { clearTimeout(autoTimer); applyAuto(p); touch(p); return refreshAutoParts(); }
   else if (t.dataset.stepCheck) {
-    const before = JSON.stringify(state);
     const all = tickStep(p, +t.dataset.stepCheck, t.checked);
     if (!all) renderSheet();
-    if (t.checked && !all) toast('✓ Step done', 'Undo', () => restoreFrom(before));
     return;
   }
   else if (t.dataset.matCheck) p.materials[+t.dataset.matCheck].have = t.checked;
@@ -2243,7 +2330,7 @@ function openViewer(p, i) {
   v.addEventListener('click', async (e) => {
     const a = e.target.closest('[data-v]')?.dataset.v;
     if (a === 'close') v.remove();
-    if (a === 'cover') { v.remove(); undoable('Cover photo set', () => { const [id] = p.photos.splice(i, 1); p.photos.push(id); touch(p); }); }
+    if (a === 'cover') { v.remove(); quiet('Cover photo set', () => { const [id] = p.photos.splice(i, 1); p.photos.push(id); touch(p); }); }
     if (a === 'del') {
       if (!(await confirmBox('Delete photo?', 'This photo will be removed from the project.', 'Delete', true))) return;
       v.remove();
@@ -2509,26 +2596,20 @@ $('#wrapped').addEventListener('click', (e) => {
   if (b.dataset.wact === 'close') return history.back();
   if (b.dataset.wyear) { wrappedYear = +b.dataset.wyear; renderWrapped(); }
   if (b.dataset.pxmode) { ui.pixMode = b.dataset.pxmode; saveUI(); const st = $('#wrapped').scrollTop; renderWrapped(); $('#wrapped').scrollTop = st; return; }
+  if (b.dataset.cicheck) return openCheckin(b.dataset.cicheck);
   if (b.dataset.px) {
     $$('.px.sel', $('#wrapped')).forEach((x) => x.classList.remove('sel')); b.classList.add('sel');
     const iso = b.dataset.px; const e = state.days[iso];
     const ps = e ? e.projects.map(proj).filter(Boolean) : []; const m = e && moodById(e.mood);
     const crafted = ps.length || m || state.activity.includes(iso);
-    $('#pxInfo').innerHTML = `<b style="color:var(--text)">${esc(fmtDate(iso, true))}</b> · ${crafted ? [ps.map((p) => esc((discById(p.disciplineId)?.emoji || '') + ' ' + (p.title || 'Untitled'))).join(', ') || 'Crafted', m ? m.emoji + ' ' + esc(m.label) : ''].filter(Boolean).join(' · ') : 'No crafting'}`;
+    const what = crafted ? [ps.map((p) => esc((discById(p.disciplineId)?.emoji || '') + ' ' + (p.title || 'Untitled'))).join(', ') || 'Crafted', m ? m.emoji + ' ' + esc(m.label) : ''].filter(Boolean).join(' · ') : e && e.rest ? '😴 Rest day' : 'No crafting';
+    const action = canCheckIn(iso) ? `<div style="margin-top:8px"><button type="button" class="btn small" data-cicheck="${iso}">✏️ Check in for this day</button></div>`
+      : iso < todayISO() ? `<div class="small muted" style="margin-top:4px">Check-ins can be changed up to ${CI_BACK} days back.</div>` : '';
+    $('#pxInfo').innerHTML = `<b style="color:var(--text)">${esc(fmtDate(iso, true))}</b> · ${what}${action}`;
     return;
   }
   if (b.dataset.wopen) { const id = b.dataset.wopen; $('#wrapped').classList.remove('open'); openProject(id); }
 });
-function longestRun(weeks) {
-  const set = new Set(weeks); let best = 0;
-  for (const w of set) {
-    if (set.has(toISO(addDays(parseISO(w), -7)))) continue;
-    let n = 0, d = parseISO(w);
-    while (set.has(toISO(d))) { n++; d = addDays(d, 7); }
-    best = Math.max(best, n);
-  }
-  return best;
-}
 const monthName = (i) => MONTH_FULL[i].charAt(0).toUpperCase() + MONTH_FULL[i].slice(1);
 function monthChart(counts) {
   const max = Math.max(1, ...counts);
@@ -2569,7 +2650,7 @@ function pixelsTile(y) {
           bg = !ds.length ? 'var(--px-neutral)' : ds.length === 1 ? pastel(ds[0].color) : `linear-gradient(135deg,${pastel(ds[0].color)} 50%,${pastel(ds[1].color)} 50%)`;
         }
       }
-      cells += `<button type="button" class="px${iso > now ? ' future' : ''}" data-px="${iso}"${bg ? ` style="background:${bg}"` : ''} aria-label="${esc(fmtDate(iso, true))}${crafted ? ', crafted' : ''}"></button>`;
+      cells += `<button type="button" class="px${iso > now ? ' future' : ''}${!crafted && e && e.rest ? ' rest' : ''}" data-px="${iso}"${bg ? ` style="background:${bg}"` : ''} aria-label="${esc(fmtDate(iso, true))}${crafted ? ', crafted' : ''}"></button>`;
     }
   }
   const key = mode === 'mood' ? MOODS.map((m) => [m.color, `${m.emoji} ${m.label}`]) : [...usedDisc.values()].map((d) => [pastel(d.color), `${d.emoji} ${d.name}`]);
@@ -2579,7 +2660,7 @@ function pixelsTile(y) {
     <div class="seg" style="max-width:290px;margin:0 auto">${[['disc', 'By discipline'], ['mood', 'By mood']].map(([k, l]) => `<button type="button" data-pxmode="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>
     <div class="pixels">${cells}</div>
     <div class="pxinfo small muted" id="pxInfo">Tap a square to see that day.</div>
-    <div class="key"><div class="keyh">KEY</div>${key.map(([c, l]) => `<span><i style="background:${c}"></i>${esc(l)}</span>`).join('')}</div>
+    <div class="key"><div class="keyh">KEY</div>${key.map(([c, l]) => `<span><i style="background:${c}"></i>${esc(l)}</span>`).join('')}<span><i class="restdot"></i>Rest day</span></div>
   </div>`;
 }
 function checkinTiles(y) {
@@ -2620,7 +2701,7 @@ function renderWrapped() {
   const quickest = done.slice().sort((a, b) => dur(a) - dur(b))[0];
   const biggest = done.slice().sort((a, b) => sizeHours(effSize(b)) - sizeHours(effSize(a)))[0];
   const ideas = state.projects.filter((p) => new Date(p.created).getFullYear() === +y).length;
-  const bestStreak = longestRun(state.activity.filter((d) => d.startsWith(y)).map((d) => toISO(mondayOf(parseISO(d)))));
+  const bestStreak = yearBestStreak(y);
   const photos = done.filter((p) => p.photos.length).slice(-12);
   const maxDisc = discCount[0]?.n || 1;
   $('#wrappedBody').innerHTML = `

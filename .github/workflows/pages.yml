@@ -30,7 +30,6 @@ jobs:
           cp -r paint-98 _site/
           cp -r craftboard _site/
           cp -r klimaat-de-bilt _site/
-          cp -r times-tables _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: '_site'

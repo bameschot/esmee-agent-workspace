@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Valley Kitchen</title>
+<meta name="description" content="Tick the ingredients you have and see which Dreamlight Valley recipes you can cook.">
+<meta name="theme-color" content="#f5f1fb">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#f5f1fb;--card:#fff;--text:#2b2440;--muted:#6a6180;--line:#ddd4ec;--accent:#6b3fc4;--on:#fff;--ok:#1d6b45;--okbg:#dcf3e6;--no:#a02c4a;--nobg:#fde5eb;--star:#a86400;color-scheme:light}
+:root[data-theme=dark]{--bg:#17132a;--card:#231d3b;--text:#f0ebfb;--muted:#b0a6c9;--line:#3b3259;--accent:#b79bff;--on:#1b1530;--ok:#8fe0b5;--okbg:#1d4034;--no:#ffa6ba;--nobg:#4a2335;--star:#ffc861;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header,main{max-width:36rem;margin:auto;padding:0 1rem}
+header{display:flex;align-items:center;justify-content:space-between;padding-top:calc(.8rem + env(safe-area-inset-top))}
+h1{font-size:1.35rem;margin:0}
+.round{border:0;background:none;min-width:44px;min-height:44px;font-size:1.3rem;border-radius:50%}
+main{padding-bottom:calc(6rem + env(safe-area-inset-bottom))}
+.tools{position:sticky;top:0;background:var(--bg);padding:.5rem 0;z-index:2}
+input[type=search]{width:100%;min-height:46px;border:1px solid var(--line);border-radius:.8rem;background:var(--card);padding:0 .9rem}
+.row{display:flex;gap:.45rem;overflow-x:auto;padding:.5rem 0 .2rem;scrollbar-width:none}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:3px;margin-bottom:.5rem}
+.seg button{border:0;background:none;min-height:42px;border-radius:.6rem;font-weight:600;font-size:.92rem}
+.seg [aria-pressed=true],.pill[aria-pressed=true],.ing[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.pill,.ing{border:1px solid var(--line);background:var(--card);border-radius:2rem;min-height:44px;padding:0 .95rem;white-space:nowrap;flex:none}
+.info{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.9rem;min-height:44px;margin-bottom:.5rem}
+select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:2rem;min-height:44px;padding:0 .7rem}
+.coins{color:var(--text);font-weight:600;white-space:nowrap}
+.link{border:0;background:none;color:var(--accent);font-weight:600;min-height:44px;padding:0 .3rem}
+h2{font-size:1rem;margin:1rem 0 .5rem;display:flex;justify-content:space-between}
+h2 span{color:var(--muted);font-weight:400;font-size:.9rem}
+.wrap{display:flex;flex-wrap:wrap;gap:.5rem}
+.ing{white-space:normal;text-align:left}
+.ing[aria-pressed=true]::before{content:"✓ "}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.8rem .9rem;margin-bottom:.65rem}
+.top{display:flex;gap:.5rem;align-items:flex-start;justify-content:space-between}
+.card h3{margin:0;font-size:1.05rem;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:.86rem}.meta b{color:var(--star);letter-spacing:.05em}
+.need{list-style:none;margin:.6rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}
+.need li{font-size:.88rem;border-radius:.5rem;padding:.2rem .5rem;background:var(--okbg);color:var(--ok)}
+.need li.no{background:var(--nobg);color:var(--no);font-weight:600}
+.cook{border:1px solid var(--line);background:none;border-radius:2rem;min-height:44px;padding:0 .8rem;font-size:.86rem;flex:none}
+.cook[aria-pressed=true]{background:var(--okbg);color:var(--ok);border-color:transparent}
+.empty{text-align:center;color:var(--muted);padding:2.5rem 1rem}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:3}
+nav button{flex:1;max-width:18rem;border:0;background:none;min-height:60px;font-weight:600;color:var(--muted);border-top:3px solid transparent}
+nav [aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+dialog{border:0;border-radius:1rem;background:var(--card);color:var(--text);width:min(90vw,24rem);padding:1.2rem}
+dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 .6rem;font-size:1.15rem}
+dialog .pill{width:100%;margin-top:.5rem}
+dialog .seg{margin:0}
+dialog p{color:var(--muted);font-size:.88rem}
+#toast{position:fixed;left:1rem;right:1rem;bottom:calc(5rem + env(safe-area-inset-bottom));max-width:34rem;margin:auto;background:var(--text);color:var(--bg);border-radius:.8rem;padding:.3rem .9rem;display:flex;justify-content:space-between;align-items:center;min-height:48px;z-index:4}
+#toast button{border:0;background:none;font-weight:700;min-height:44px;text-decoration:underline}
+</style>
+</head>
+<body>
+<header><h1>🍲 Valley Kitchen</h1><button class="round" id="menuBtn" aria-label="Settings">⚙️</button></header>
+<main>
+<section id="ings">
+  <div class="tools"><input type="search" id="ingQ" placeholder="Search ingredients" aria-label="Search ingredients"></div>
+  <div class="info"><span id="ingCount"></span><button class="link" id="clear">Untick all</button></div>
+  <div id="ingList"></div>
+</section>
+<section id="recs" hidden>
+  <div class="tools">
+    <div class="seg" id="modes"></div>
+    <input type="search" id="recQ" placeholder="Search recipes or ingredients" aria-label="Search recipes or ingredients">
+    <div class="row" id="filters"></div>
+  </div>
+  <div class="info"><span id="recCount" role="status"></span><select id="sort" aria-label="Sort recipes"><option value="money">💰 Most money</option><option value="stars">★ Most stars</option><option value="name">A–Z</option></select></div>
+  <div id="recList"></div>
+</section>
+</main>
+<nav aria-label="Main"><button data-tab="ings">🧺 My ingredients</button><button data-tab="recs">🍽️ Recipes</button></nav>
+<dialog id="menu" aria-labelledby="menuT">
+  <h2 id="menuT">Settings</h2>
+  <div class="seg" id="themes"></div>
+  <button class="pill" id="export">Save a backup</button>
+  <button class="pill" id="import">Restore a backup</button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+  <p>Your ticks are saved only in this browser on this phone. Save a backup now and then if you want to keep them safe.</p>
+  <p>💰 is what one dish sells for in Star Coins. "From" means it can be more, depending on which ingredient you pick. Costs of bought ingredients are not subtracted.</p>
+  <p>Base game recipes only. Unofficial fan tool, not connected to Disney or Gameloft.</p>
+  <button class="pill" id="close">Close</button>
+</dialog>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<script>
+/* DATA: ingredients = {category: [names]}; recipes = [name, stars, type, {need: amount}, sell price in Star Coins].
+   A need is an ingredient name, "*Category" for "any ...", or "A|B" for "A or B".
+   Base game only. Recipes and prices: Dexerto recipe guide; ingredient groups: GameRant (December 2026). */
+const DATA = /*DATA*/{"ingredients":{"Vegetables": ["Asparagus", "Bell Pepper", "Carrot", "Chili Pepper", "Corn", "Cucumber", "Eggplant", "Leek", "Lettuce", "Mushroom", "Okra", "Onion", "Potato", "Pumpkin", "Seaweed", "Spinach", "Tomato", "Zucchini"], "Fruit": ["Apple", "Banana", "Blueberry", "Cherry", "Coconut", "Coffee Bean", "Dreamlight Fruit", "Gooseberry", "Lemon", "Raspberry"], "Spices & herbs": ["Basil", "Garlic", "Ginger", "Mint", "Oregano"], "Grains": ["Rice", "Wheat"], "Dairy & oil": ["Butter", "Canola", "Cheese", "Egg", "Milk", "Peanut", "Soya"], "Sweets": ["Cocoa Bean", "Sugarcane", "Vanilla"], "Ice": ["Slush Ice"], "Fish": ["Anglerfish", "Bass", "Bream", "Carp", "Catfish", "Cod", "Fugu", "Here and There Fish", "Herring", "Kingfish", "Lancetfish", "Perch", "Pike", "Rainbow Trout", "Salmon", "Sole", "Swordfish", "Tilapia", "Tuna", "Walleye", "White Sturgeon"], "Seafood": ["Clam", "Crab", "Lobster", "Oyster", "Scallop", "Shrimp", "Squid"], "Event & special": ["Blue Marshmallow", "Chrysanthemum Tea Leaves", "Egg-celent Fruit", "Festive Cocoa Bean", "Jasmine Tea Leaves", "Oolong Tea Leaves", "Pink Marshmallow", "Spring V-EGG-etable", "Wild Spring Egg"]},
+"recipes":[
+["\"My Hero\" Cookie",3,"Dessert",{"Wheat":1,"Butter":1,"*Sweets":1},294],
+["Apple Cider Glazed Salmon",3,"Entrée",{"Salmon":1,"Apple":1,"Sugarcane":1},271],
+["Apple Pie",3,"Dessert",{"Apple":1,"Wheat":1,"Butter":1},303],
+["Apple Sorbet",3,"Dessert",{"Slush Ice":1,"Apple":1,"Sugarcane":1},271],
+["Arendellian Pickled Herring",5,"Appetizer",{"Herring":1,"Lemon":1,"Onion":1,"Garlic":1,"*Spices & herbs":1},556],
+["Aurora's Cake",5,"Dessert",{"Raspberry":1,"Wheat":1,"Sugarcane":1,"Egg":1,"Milk":1},786],
+["Baked Carp",2,"Entrée",{"Carp":1,"Butter":1},767],
+["Banana Ice Cream",4,"Dessert",{"Slush Ice":1,"Banana":1,"Milk":1,"Sugarcane":1},641],
+["Banana Pie",3,"Dessert",{"Banana":1,"Wheat":1,"Butter":1},308],
+["Banana Split",5,"Dessert",{"Slush Ice":1,"Banana":1,"Milk":1,"Sugarcane":1,"*Sweets":1},714],
+["Basil Omelet",4,"Entrée",{"Basil":1,"Egg":1,"Cheese":1,"Milk":1},1020],
+["Beignets",4,"Dessert",{"Canola":1,"Wheat":1,"Egg":1,"Sugarcane":1},524],
+["Bell Pepper Puffs",3,"Appetizer",{"Bell Pepper":1,"Egg":1,"Cheese":1},606],
+["Berry Salad",3,"Dessert",{"Raspberry":1,"Blueberry":1,"Gooseberry":1},139],
+["Birthday Cake",5,"Dessert",{"Wheat":1,"Sugarcane":1,"Egg":1,"Butter":1,"Cocoa Bean":1},749],
+["Biscuits",3,"Dessert",{"Wheat":1,"Sugarcane":1,"Butter":1},294],
+["Blueberry Pie",3,"Dessert",{"Blueberry":1,"Wheat":1,"Butter":1},308],
+["Boba Tea",2,"Dessert",{"Milk":1,"Sugarcane":1},323],
+["Bouillabaisse",5,"Entrée",{"*Seafood":2,"Shrimp":1,"Tomato":1,"*Vegetables":1},671],
+["Brandade de Morue",5,"Entrée",{"Cod":1,"Potato":1,"Milk":1,"Lemon":1,"Garlic":1},757],
+["Buñuelos",4,"Appetizer",{"Milk":1,"Egg":1,"Wheat":1,"Cheese":1},948],
+["Candy",1,"Dessert",{"*Sweets":1},22],
+["Cannoli",4,"Dessert",{"Wheat":1,"Cheese":1,"Egg":1,"Vanilla":1},678],
+["Caramel Apples",2,"Dessert",{"Sugarcane":1,"Apple":1},56],
+["Carp Salad",3,"Entrée",{"Carp":1,"Lettuce":1,"Lemon":1},617],
+["Carrot Cake",4,"Dessert",{"Carrot":1,"Wheat":1,"Egg":1,"Sugarcane":1},427],
+["Cheese Platter",1,"Appetizer",{"Cheese":1},216],
+["Cheesecake",4,"Dessert",{"Cheese":1,"Wheat":1,"Sugarcane":1,"*Fruit":1},314],
+["Cheesy Crispy Baked Cod",3,"Entrée",{"Cod":1,"Cheese":1,"Wheat":1},303],
+["Cherry Pie",3,"Dessert",{"Cherry":1,"Wheat":1,"Butter":1},326],
+["Cheshire Cat Tail",4,"Dessert",{"Cocoa Bean":1,"Egg":1,"Sugarcane":1,"Wheat":1},418],
+["Chili Pepper Puffs",3,"Appetizer",{"Chili Pepper":1,"Egg":1,"Cheese":1},669],
+["Chocolate Chip Cookies",4,"Dessert",{"Cocoa Bean":1,"Wheat":1,"Sugarcane":1,"Butter":1},373],
+["Chocolate Ice Cream",4,"Dessert",{"Cocoa Bean":1,"Sugarcane":1,"Slush Ice":1,"Milk":1},655],
+["Chocolate Waffles",4,"Dessert",{"Cocoa Bean":1,"Wheat":1,"Egg":1,"Milk":1},735],
+["Chowder",4,"Entrée",{"*Seafood":1,"*Vegetables":1,"Milk":1,"Potato":1},613],
+["Chrysanthemum Tea",2,"Appetizer",{"Chrysanthemum Tea Leaves":1,"Blueberry":1},69],
+["Coconut Boba Tea",3,"Dessert",{"Milk":1,"Sugarcane":1,"Coconut":1},406],
+["Coconut Cake",4,"Dessert",{"Coconut":1,"Sugarcane":1,"Wheat":1,"Egg":1},424],
+["Coconut Ice Cream",4,"Dessert",{"Coconut":1,"Sugarcane":1,"Slush Ice":1,"Milk":1},661],
+["Coffee",1,"Appetizer",{"Coffee Bean":1},43],
+["Crackers",1,"Appetizer",{"*Grains":1},2],
+["Creamy Garlic Scallops",4,"Entrée",{"Scallop":1,"Garlic":1,"Lemon":1,"Butter":1},484],
+["Creamy Soup",4,"Appetizer",{"*Spices & herbs":1,"Milk":1,"Potato":1,"*Vegetables":1},576],
+["Crepe",4,"Dessert",{"Wheat":1,"Milk":1,"Egg":1,"Vanilla":1},753],
+["Crispy Baked Cod",2,"Entrée",{"Cod":1,"Wheat":1},47],
+["Crudites",1,"Appetizer",{"Bell Pepper|Carrot|Cucumber|Mushroom|Zucchini":1},26],
+["Dream Fizz",4,"Appetizer",{"Dreamlight Fruit":1,"Slush Ice":1,"Sugarcane":1,"Wheat":1},316],
+["Dream Ice Cream",3,"Dessert",{"Milk":1,"Slush Ice":1,"Dreamlight Fruit":1},588],
+["Eggplant Puffs",3,"Appetizer",{"Eggplant":1,"Egg":1,"Cheese":1},991],
+["Festive Blueberry Hot Cocoa",4,"Dessert",{"Festive Cocoa Bean":1,"Sugarcane":1,"Milk":1,"Blueberry":1},491],
+["Festive Cherry Hot Cocoa",4,"Dessert",{"Festive Cocoa Bean":1,"Sugarcane":1,"Milk":1,"Cherry":1},511],
+["Festive Mint Hot Cocoa",4,"Dessert",{"Festive Cocoa Bean":1,"Sugarcane":1,"Milk":1,"Mint":1},523],
+["Fish Creole",5,"Entrée",{"*Fish":1,"*Vegetables":1,"Garlic":1,"Rice":1,"Tomato":1},280],
+["Fish Pasta",4,"Entrée",{"*Fish":1,"Garlic":1,"Wheat":1,"Milk":1},475],
+["Fish Pie",3,"Entrée",{"*Fish":1,"Wheat":1,"Butter":1},303],
+["Fish Risotto",3,"Entrée",{"*Fish":1,"Rice":1,"Butter":1},386],
+["Fish Salad",3,"Entrée",{"*Fish":1,"Lemon":1,"Lettuce":1},92],
+["Fish Sandwich",2,"Entrée",{"*Fish":1,"Wheat":1},34],
+["Fish Soup",3,"Entrée",{"*Fish":1,"*Vegetables":1,"Milk":1},368],
+["Fish Steak",3,"Entrée",{"*Fish":1,"Tomato":1,"Basil":1},101],
+["Fish Tacos",4,"Entrée",{"*Fish":1,"Corn":1,"Chili Pepper":1,"Cheese":1},448],
+["Fish ‘n’ Chips",4,"Entrée",{"*Fish":1,"Wheat":1,"Canola":1,"Potato":1},392],
+["French Fries",2,"Appetizer",{"Canola":1,"Potato":1},304],
+["Fruit Pie",3,"Dessert",{"*Fruit":1,"Wheat":1,"Butter":1},280],
+["Fruit Salad",1,"Dessert",{"*Fruit":1},25],
+["Fruit Sorbet",2,"Dessert",{"Slush Ice":1,"*Fruit":1},222],
+["Fruitcake",4,"Dessert",{"Wheat":1,"*Fruit":3},76],
+["Fugu Sushi",3,"Entrée",{"Fugu":1,"Rice":1,"Seaweed":1},1373],
+["Garlic Chocolate Tart",5,"Dessert",{"Cheese":1,"Cocoa Bean":1,"Egg":1,"Garlic":1,"Wheat":1},783],
+["Gazpacho",4,"Appetizer",{"Cucumber":1,"Tomato":1,"Onion":1,"*Spices & herbs":1},556],
+["Ghostly Fish Steak",5,"Entrée",{"Asparagus":1,"Bell Pepper":1,"Here and There Fish":1,"Lemon":1,"Oregano":1},3596],
+["Gingerbread House",5,"Dessert",{"Wheat":1,"Ginger":1,"Sugarcane":1,"Vanilla":1,"Egg":1},545],
+["Gooseberry Boba Tea",3,"Dessert",{"Milk":1,"Sugarcane":1,"Gooseberry":1},418],
+["Gray Stuff",3,"Dessert",{"*Dairy & oil":1,"Sugarcane":1,"Cocoa Bean":1},175],
+["Greek Pizza",5,"Entrée",{"*Spices & herbs":1,"Wheat":1,"Cheese":1,"Tomato":1,"Onion":1},630],
+["Green Salad",2,"Appetizer",{"Lettuce":1,"*Vegetables":1},20],
+["Grilled Fish",1,"Entrée",{"*Fish":1},30],
+["Grilled Fish Entree",2,"Entrée",{"*Fish":1,"*Vegetables":1},42],
+["Grilled Vegetables",1,"Appetizer",{"*Vegetables":1},9],
+["Grilled Veggie Platter",3,"Appetizer",{"*Vegetables":3},33],
+["Gumbo",5,"Entrée",{"Okra":1,"Shrimp":1,"Chili Pepper":1,"Tomato":1,"Onion":1},1093],
+["Halloween Gingerbread Cookies",3,"Dessert",{"Wheat":1,"Pumpkin":1,"Ginger":1},1001],
+["Hard-Boiled Eggs",1,"Appetizer",{"Egg":1},264],
+["Hearty Salad",3,"Entrée",{"*Vegetables":2,"Lettuce":1},33],
+["Hors d’Oeuvres",1,"Entrée",{"*Spices & herbs":1},24],
+["Hot Cocoa",3,"Dessert",{"Sugarcane":1,"Milk":1,"Cocoa Bean":1},401],
+["Ice Cream",3,"Dessert",{"Slush Ice":1,"Milk":1,"Sugarcane":1},558],
+["Jam Waffles",4,"Dessert",{"*Fruit":1,"Wheat":1,"Egg":1,"Milk":1},709],
+["Jasmine Tea",2,"Appetizer",{"Jasmine Tea Leaves":1,"Sugarcane":1},56],
+["Joyful Meal",4,"Dessert",{"Blueberry":1,"Raspberry":1,"Wheat":1,"Banana":1},120],
+["Kappa Maki",3,"Entrée",{"Seaweed":1,"Cucumber":1,"Rice":1},335],
+["Kronk's Spinach Puffs",3,"Entrée",{"Spinach":1,"Cheese":1,"Canola":1},461],
+["Lancetfish Paella",5,"Entrée",{"Lancetfish":1,"Shrimp":1,"*Seafood":1,"Tomato":1,"Rice":1},1653],
+["Large Seafood Platter",5,"Appetizer",{"*Seafood":4,"Lemon":1},340],
+["Latkes",4,"Entrée",{"Onion":1,"Potato":1,"Canola":1,"Egg":1},937],
+["Latte",2,"Appetizer",{"Coffee Bean":1,"Milk":1},345],
+["Leek Soup",1,"Entrée",{"Leek":1},370],
+["Lemon Garlic Swordfish",3,"Entrée",{"Swordfish":1,"Lemon":1,"Garlic":1},1096],
+["Lemon Sorbet",2,"Dessert",{"Lemon":1,"Slush Ice":1},237],
+["Lioness Feast",4,"Entrée",{"Here and There Fish":1,"Tomato":1,"Mushroom":1,"Oregano":1},3153],
+["Lobster Roll",5,"Entrée",{"Lobster":1,"Butter":1,"Wheat":1,"Lemon":1,"Garlic":1},1959],
+["Maguro Sushi",4,"Entrée",{"Tuna":1,"Rice":1,"Seaweed":1,"Ginger":1},338],
+["Maki",3,"Entrée",{"*Fish":1,"Seaweed":1,"Rice":1},148],
+["Margherita Pizza",4,"Entrée",{"*Spices & herbs":1,"Tomato":1,"Cheese":1,"Wheat":1},336],
+["Marvelous Jam",2,"Entrée",{"Dreamlight Fruit":1,"Wheat":1},54],
+["Mediterranean Salad",5,"Entrée",{"Cucumber":1,"Tomato":1,"Onion":1,"*Spices & herbs":1,"Lettuce":1},605],
+["Meringue Pie",4,"Dessert",{"Lemon":1,"Butter":1,"Wheat":1,"Egg":1},667],
+["Mermaid Cupcake",5,"Dessert",{"Milk":1,"Wheat":1,"Butter":1,"Sugarcane":1,"Scallop":1},785],
+["Minnie Cupcake",5,"Dessert",{"Milk":1,"Wheat":1,"Butter":1,"Sugarcane":1,"Apple":1},745],
+["Minnie's Gingerbread Cookies",2,"Dessert",{"Wheat":1,"Ginger":1},67],
+["Mint Boba Tea",3,"Dessert",{"Milk":1,"Sugarcane":1,"Mint":1},418],
+["Mint Candy",2,"Dessert",{"Mint":1,"Sugarcane":1},89],
+["Mint Chocolate",4,"Dessert",{"Mint":1,"Cocoa Bean":1,"Sugarcane":1,"Butter":1},445],
+["Mint Sorbet",2,"Dessert",{"Mint":1,"Slush Ice":1},260],
+["Mocha",3,"Appetizer",{"Coffee Bean":1,"Milk":1,"Cocoa Bean":1},425],
+["Mushroom Pizza",4,"Entrée",{"Mushroom":1,"Wheat":1,"Tomato":1,"Cheese":1},351],
+["Mushu’s Congee",5,"Entrée",{"Rice":1,"Egg":1,"Ginger":1,"Garlic":1,"Mushroom":1},657],
+["Nachos",3,"Entrée",{"Chili Pepper":1,"Corn":1,"Cheese":1},383],
+["Okra Soup",1,"Appetizer",{"Okra":1},136],
+["Omelet",3,"Entrée",{"Egg":1,"Cheese":1,"Milk":1},882],
+["Onion Puffs",3,"Appetizer",{"Onion":1,"Egg":1,"Cheese":1},798],
+["Oolong Tea",2,"Appetizer",{"Oolong Tea Leaves":1,"Raspberry":1},59],
+["Oyster Platter",2,"Appetizer",{"Oyster":1,"Lemon":1},107],
+["Pan-Fried Angler Fish",4,"Entrée",{"Anglerfish":1,"Tomato":1,"Zucchini":1,"Potato":1},2550],
+["Pan-Seared Bass & Vegetables",3,"Entrée",{"Bass":1,"*Vegetables":2},57],
+["Pan-Seared Tilapia & Vegetables",3,"Entrée",{"Tilapia":1,"*Vegetables":2},862],
+["Pasta",2,"Entrée",{"Wheat":1,"Tomato":1},30],
+["Pasteis de Nata",4,"Dessert",{"Corn":1,"Egg":1,"Milk":1,"Vanilla":1},774],
+["Pastry Cream and Fruits",5,"Dessert",{"*Fruit":3,"Sugarcane":1,"Milk":1},497],
+["Pawpsicle",3,"Dessert",{"Slush Ice":1,"Sugarcane":1,"*Fruit":1},265],
+["Peanut Butter Sandwich",2,"Entrée",{"Peanut":1,"Wheat":1},262],
+["Peanut Butter Waffles",4,"Dessert",{"Peanut":1,"Wheat":1,"Egg":1,"Milk":1},978],
+["Peppermint Tea",2,"Appetizer",{"Mint":1,"Lemon":1},107],
+["Pesto with Linguine",4,"Entrée",{"Wheat":1,"Butter":1,"Garlic":1,"Oregano":1},438],
+["Pickled Herring",4,"Appetizer",{"Herring":1,"Lemon":1,"Onion":1,"*Spices & herbs":1},431],
+["Pizza",3,"Entrée",{"Tomato":1,"Cheese":1,"Wheat":1},284],
+["Plain Snow Cones",1,"Dessert",{"Slush Ice":1},180],
+["Poached Basil-Butter Sturgeon",4,"Entrée",{"White Sturgeon":1,"Basil":1,"Lemon":1,"Butter":1},2284],
+["Potato Leek Soup",5,"Appetizer",{"Leek":1,"Potato":1,"Milk":1,"Onion":1,"Garlic":1},1415],
+["Potato Puffs",3,"Appetizer",{"Potato":1,"Egg":1,"Cheese":1},736],
+["Pottage",3,"Appetizer",{"Potato":1,"*Spices & herbs":1,"*Vegetables":1},215],
+["Poutine",3,"Entrée",{"Potato":1,"Canola":1,"Cheese":1},580],
+["Princess Aurora Raspberry Cupcake",5,"Dessert",{"Milk":1,"Wheat":1,"Butter":1,"Sugarcane":1,"Raspberry":1},738],
+["Pumpkin Puffs",3,"Appetizer",{"Pumpkin":1,"Egg":1,"Cheese":1},1489],
+["Pumpkin Soup",4,"Appetizer",{"Pumpkin":1,"Ginger":1,"Milk":1,"*Vegetables":1},1428],
+["Puree",1,"Appetizer",{"Potato":1},151],
+["Ranch Salad",5,"Entrée",{"Lettuce":1,"Tomato":1,"Corn":1,"Bell Pepper":1,"Onion":1},396],
+["Raspberry Boba Tea",3,"Dessert",{"Milk":1,"Raspberry":1,"Sugarcane":1},377],
+["Ratatouille",5,"Entrée",{"Tomato":1,"Eggplant":1,"Zucchini":1,"Onion":1,"*Spices & herbs":1},914],
+["Red Fruit Sorbet",4,"Dessert",{"Raspberry":1,"Gooseberry":1,"Sugarcane":1,"Slush Ice":1},359],
+["Red Velvet",5,"Dessert",{"Wheat":1,"Cheese":1,"Egg":1,"Cocoa Bean":1,"Vanilla":1},783],
+["Roasted Asparagus",2,"Appetizer",{"Asparagus":1,"Canola":1},313],
+["Roasted Marshmallows",4,"Dessert",{"Pink Marshmallow":2,"Blue Marshmallow":2},300],
+["Root Beer",3,"Dessert",{"Ginger":1,"Sugarcane":1,"Vanilla":1},166],
+["S'mores",4,"Dessert",{"Pink Marshmallow":1,"Blue Marshmallow":1,"Wheat":2},156],
+["Sake Maki",3,"Entrée",{"Salmon":1,"Rice":1,"Seaweed":1},323],
+["Sake Sushi",2,"Entrée",{"Salmon":1,"Rice":1},274],
+["Salad",1,"Appetizer",{"Lettuce":1},9],
+["Sauteed Mushrooms",2,"Appetizer",{"Mushroom":1,"Butter":1},286],
+["Savory Fish",2,"Entrée",{"*Fish":1,"Lemon":1},74],
+["Scrambled Egg",2,"Entrée",{"Egg":1,"Cheese":1},520],
+["Seafood Appetizer",1,"Appetizer",{"*Seafood":1},54],
+["Seafood Boil",4,"Entrée",{"*Seafood":1,"*Spices & herbs":1,"Potato":1,"Corn":1},236],
+["Seafood Pasta",3,"Entrée",{"*Seafood":1,"Wheat":1,"Milk":1},387],
+["Seafood Pie",3,"Entrée",{"*Seafood":1,"Wheat":1,"Butter":1},331],
+["Seafood Platter",2,"Appetizer",{"*Seafood":2},115],
+["Seafood Salad",2,"Entrée",{"*Seafood":1,"Lettuce":1},68],
+["Seafood Soup",3,"Entrée",{"*Seafood":1,"*Vegetables":2},85],
+["Seared Rainbow Trout",3,"Entrée",{"Rainbow Trout":1,"Onion":1,"Tomato":1},338],
+["Sesame Balls",5,"Appetizer",{"Wheat":1,"Ginger":1,"Rice":1,"Soya":1,"Seaweed":1},322],
+["Shake",1,"Dessert",{"*Dairy & oil":1},82],
+["Simple Fried Perch",3,"Entrée",{"Perch":1,"Butter":1,"Wheat":1},380],
+["Smoked Peanuts and Anglerfish",2,"Entrée",{"Peanut":1,"Anglerfish":1},2210],
+["Snow White's Gooseberry Pie",3,"Dessert",{"Gooseberry":1,"Wheat":1,"Butter":1},338],
+["Sole Meuniere",4,"Entrée",{"Sole":1,"Wheat":1,"Butter":1,"Lemon":1},637],
+["Souffle",4,"Appetizer",{"Cheese":1,"Egg":1,"Milk":1,"Butter":1},1230],
+["Sour Snow Cones",3,"Dessert",{"Slush Ice":1,"Lemon":1,"Sugarcane":1},282],
+["Spaceship Earth Cupcake",5,"Dessert",{"Milk":1,"Wheat":1,"Butter":1,"Sugarcane":1,"Coconut":1},772],
+["Spaghetti Arrabbiata",3,"Entrée",{"Chili Pepper":1,"Tomato":1,"Wheat":1},141],
+["Spicy Baked Bream",3,"Entrée",{"Bream":1,"Chili Pepper":1,"Butter":1},767],
+["Spring Chocolate",3,"Dessert",{"Spring V-EGG-etable":1,"Sugarcane":1,"Cocoa Bean":1},254],
+["Spring Egg Bowl",5,"Dessert",{"Cocoa Bean":1,"Egg-celent Fruit":1,"Spring V-EGG-etable":1,"Sugarcane":1,"Wild Spring Egg":1},370],
+["Spring Mimosa Eggs",4,"Dessert",{"Basil":1,"Spring V-EGG-etable":1,"Egg-celent Fruit":1,"Wild Spring Egg":1},336],
+["Steamed Fugu",3,"Entrée",{"Fugu":1,"Ginger":1,"Garlic":1},1400],
+["Stitch Cupcake",5,"Dessert",{"Milk":1,"Wheat":1,"Butter":1,"Sugarcane":1,"Blueberry":1},751],
+["Stitchmas Chili Cookies",5,"Dessert",{"Wheat":1,"Coconut":1,"Vanilla":1,"Chili Pepper":1,"Sugarcane":1},304],
+["Sushi",2,"Entrée",{"Rice":1,"*Fish":1},111],
+["Sweet & Sour Kingfish Steak",3,"Entrée",{"Kingfish":1,"Lemon":1,"Sugarcane":1},702],
+["Sweet Herring",2,"Appetizer",{"Herring":1,"Onion":1},305],
+["Sweet Slush",2,"Dessert",{"Slush Ice":1,"*Sweets":1},219],
+["Sweet Udon",4,"Entrée",{"*Seafood":1,"*Sweets":1,"Rice":1,"Dreamlight Fruit":1},180],
+["Tamagoyaki",2,"Entrée",{"Egg":1,"Sugarcane":1},310],
+["Tasty Salad",4,"Entrée",{"Lettuce":1,"Cucumber":1,"*Vegetables":1,"*Spices & herbs":1},284],
+["Tasty Veggies",2,"Entrée",{"*Vegetables":1,"*Spices & herbs":1},36],
+["Tea Sandwiches",4,"Appetizer",{"Corn":1,"Cherry":1,"Wheat":1,"*Fish":1},91],
+["Tekka Maki",4,"Entrée",{"Tuna":1,"Soya":1,"Seaweed":1,"Rice":1},366],
+["Teriyaki Salmon",5,"Entrée",{"Salmon":1,"Soya":1,"Rice":1,"Ginger":1,"Sugarcane":1},557],
+["Tomato Soup",1,"Appetizer",{"Tomato":1},26],
+["Tropical Pop",4,"Dessert",{"Slush Ice":1,"Coconut":1,"Sugarcane":1,"*Fruit":1},329],
+["Tuna Burger",5,"Entrée",{"Tuna":1,"Lemon":1,"Onion":1,"Wheat":1,"*Vegetables":1},491],
+["Vanilla Ice Cream",4,"Dessert",{"Slush Ice":1,"Milk":1,"Sugarcane":1,"Vanilla":1},673],
+["Vegetable Soup",2,"Appetizer",{"*Vegetables":2},20],
+["Vegetarian Pizza",5,"Entrée",{"*Vegetables":2,"Tomato":1,"Cheese":1,"Wheat":1},350],
+["Vegetarian Stew",3,"Entrée",{"Potato":1,"Carrot":1,"Onion":1},475],
+["Vegetarian Taco",4,"Entrée",{"*Vegetables":1,"Corn":1,"Chili Pepper":1,"Cheese":1},423],
+["Veggie Casserole",4,"Entrée",{"*Vegetables":2,"Cheese":1,"*Spices & herbs":1},324],
+["Veggie Pasta",3,"Entrée",{"Tomato":1,"Wheat":1,"*Vegetables":1},43],
+["Veggie Pie",3,"Entrée",{"*Vegetables":1,"Butter":1,"Wheat":1},279],
+["Veggie Skewers",4,"Entrée",{"Mushroom":1,"Zucchini":1,"Onion":1,"Bell Pepper":1},427],
+["Waffles",4,"Dessert",{"Wheat":1,"Milk":1,"Egg":1,"*Sweets":1},706],
+["Walleye en Papillote",4,"Entrée",{"Walleye":1,"Basil":1,"Oregano":1,"*Vegetables":1},1812],
+["Wedding Cake",5,"Dessert",{"Wheat":1,"Butter":1,"Egg":1,"Sugarcane":1,"Vanilla":1},769],
+["Wheat Porridge",2,"Entrée",{"Milk":1,"Wheat":1},301],
+["Wheat Porridge with Fruits",3,"Entrée",{"Milk":1,"Wheat":1,"*Fruit":1},336],
+["Whimsical Pie",3,"Dessert",{"Butter":1,"Wheat":1,"Dreamlight Fruit":1},324],
+["Wonderland Cookies",4,"Dessert",{"Butter":1,"Vanilla":1,"Sugarcane":1,"Wheat":1},391],
+["Wonton Soup",4,"Entrée",{"Egg":1,"Shrimp":1,"Wheat":1,"Onion":1},1038],
+["Yule Log",4,"Dessert",{"Wheat":1,"Cocoa Bean":1,"Vanilla":1,"Cherry":1},198],
+["Zucchini Puffs",3,"Appetizer",{"Zucchini":1,"Egg":1,"Cheese":1},632]
+]}/*END*/;
+</script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), KEY = 'valley-kitchen-v1';
+const ANY = {Vegetables:'Any vegetable', Fruit:'Any fruit', Fish:'Any fish', Seafood:'Any seafood', Sweets:'Any sweet', 'Spices & herbs':'Any spice or herb', 'Dairy & oil':'Any dairy or oil', Grains:'Any grain', Protein:'Any protein'};
+const known = new Set(Object.values(DATA.ingredients).flat()), recipeNames = new Set(DATA.recipes.map(r => r[0]));
+const THEMES = ['auto','light','dark'];
+const SORTS = {money:(a, b) => b.r[4] - a.r[4], stars:(a, b) => b.r[1] - a.r[1], name:() => 0};
+function clean(o){
+  o = o && typeof o === 'object' ? o : {};
+  const list = (a, ok) => Array.isArray(a) ? a.filter(x => ok.has(x)) : [];
+  return {have:new Set(list(o.have, known)), cooked:new Set(list(o.cooked, recipeNames)), theme:THEMES.includes(o.theme) ? o.theme : 'auto', tab:o.tab === 'recs' ? 'recs' : 'ings', sort:Object.hasOwn(SORTS, o.sort) ? o.sort : 'money'};
+}
+let S;
+try { S = clean(JSON.parse(localStorage.getItem(KEY))); } catch { S = clean(); }
+const dump = () => ({app:'valley-kitchen', have:[...S.have], cooked:[...S.cooked], theme:S.theme, tab:S.tab, sort:S.sort});
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(dump())); } catch { toast('Could not save on this device'); } }
+let mode = 'ready', type = '', stars = 0, uncooked = false;
+
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’]/g, "'").toLowerCase();
+const press = (b, on) => (b.setAttribute('aria-pressed', on), b);
+const has = n => n[0] === '*' ? DATA.ingredients[n.slice(1)].some(i => S.have.has(i)) : n.split('|').some(i => S.have.has(i));
+const label = n => n[0] === '*' ? ANY[n.slice(1)] : n.split('|').join(' or ');
+const missing = r => Object.keys(r[3]).filter(n => !has(n));
+
+function drawIngs(){
+  const q = norm($('#ingQ').value.trim()), out = [];
+  for (const [cat, names] of Object.entries(DATA.ingredients)) {
+    const show = names.filter(n => norm(n).includes(q));
+    if (!show.length) continue;
+    out.push(el('h2', {}, cat, el('span', {textContent:`${names.filter(n => S.have.has(n)).length} of ${names.length}`})),
+      el('div', {className:'wrap'}, ...show.map(n => {
+        const b = press(el('button', {className:'ing', textContent:n}), S.have.has(n));
+        b.onclick = () => {
+          S.have.has(n) ? S.have.delete(n) : S.have.add(n);
+          press(b, S.have.has(n)); save(); counts();
+          b.parentNode.previousSibling.lastChild.textContent = `${names.filter(x => S.have.has(x)).length} of ${names.length}`;
+        };
+        return b;
+      })));
+  }
+  $('#ingList').replaceChildren(...(out.length ? out : [el('p', {className:'empty', textContent:'No ingredient with that name.'})]));
+  counts();
+}
+function counts(){
+  const ready = DATA.recipes.filter(r => !missing(r).length).length;
+  $('#ingCount').textContent = `${S.have.size} ticked · ${ready} ${ready === 1 ? 'recipe' : 'recipes'} ready`;
+  $('#clear').hidden = !S.have.size;
+}
+function drawRecs(){
+  const q = norm($('#recQ').value.trim());
+  const pool = DATA.recipes.map(r => ({r, miss:missing(r)})).filter(({r}) =>
+    (!type || r[2] === type) && (!stars || r[1] === stars) && (!uncooked || !S.cooked.has(r[0])) &&
+    (!q || norm(r[0] + ' ' + Object.keys(r[3]).map(label).join(' ')).includes(q)));
+  const lists = {ready:pool.filter(x => !x.miss.length), almost:pool.filter(x => x.miss.length === 1), all:pool};
+  $('#modes').replaceChildren(...[['ready','Can cook'],['almost','Almost'],['all','All']].map(([k, t]) => {
+    const b = press(el('button', {textContent:`${t} (${lists[k].length})`}), mode === k);
+    b.onclick = () => { mode = k; drawRecs(); $('#modes [aria-pressed=true]').focus(); scrollTo(0, 0); };
+    return b;
+  }));
+  const list = lists[mode].sort((a, b) => SORTS[S.sort](a, b) || a.r[0].localeCompare(b.r[0]));
+  $('#sort').value = S.sort;
+  $('#recCount').textContent = `${list.length} shown · ${S.cooked.size} of ${DATA.recipes.length} cooked`;
+  const hint = !S.have.size && mode !== 'all' ? 'Tick what you have under My ingredients first.' : 'Nothing here with these filters.';
+  $('#recList').replaceChildren(...(list.length ? list.map(card) : [el('p', {className:'empty', textContent:hint})]));
+}
+function card({r, miss}){
+  const [name, n, kind, needs, price] = r, done = S.cooked.has(name);
+  const c = press(el('button', {className:'cook', textContent:done ? '✓ Cooked' : 'Mark cooked'}), done);
+  c.setAttribute('aria-label', `${name}: cooked`);
+  c.onclick = () => {
+    const undo = new Set(S.cooked);
+    done ? S.cooked.delete(name) : S.cooked.add(name); save(); drawRecs();
+    if (uncooked) toast(`${name} marked as cooked`, () => { S.cooked = undo; });
+  };
+  const star = el('b', {textContent:'★'.repeat(n)}); star.setAttribute('role', 'img'); star.setAttribute('aria-label', `${n} stars`);
+  return el('article', {className:'card'},
+    el('div', {className:'top'}, el('div', {}, el('h3', {textContent:name}), el('div', {className:'meta'}, star, ` ${kind} · `, el('span', {className:'coins', textContent:`💰 ${Object.keys(needs).some(k => /^\*|\|/.test(k)) ? 'from ' : ''}${price.toLocaleString('en')}`}))), c),
+    el('ul', {className:'need'}, ...Object.entries(needs).map(([k, a]) => {
+      const no = miss.includes(k);
+      return el('li', {className:no ? 'no' : '', textContent:`${no ? 'Need: ' : '✓ '}${a > 1 ? a + '× ' : ''}${label(k)}`});
+    })));
+}
+function drawFilters(){
+  const mk = (t, on, fn, aria) => { const b = press(el('button', {className:'pill', textContent:t}), on); if (aria) b.setAttribute('aria-label', aria);
+    b.onclick = () => { const i = [...b.parentNode.children].indexOf(b), x = b.parentNode.scrollLeft; fn(); drawFilters(); drawRecs(); $('#filters').scrollLeft = x; $('#filters').children[i].focus({preventScroll:true}); }; return b; };
+  $('#filters').replaceChildren(
+    mk('Not cooked yet', uncooked, () => { uncooked = !uncooked; }),
+    ...['Appetizer','Entrée','Dessert'].map(t => mk(t, type === t, () => { type = type === t ? '' : t; })),
+    ...[5,4,3,2,1].map(n => mk(n + '★', stars === n, () => { stars = stars === n ? 0 : n; }, `${n} stars`)));
+}
+function show(tab){
+  S.tab = tab; save();
+  $('#ings').hidden = tab !== 'ings'; $('#recs').hidden = tab !== 'recs';
+  document.querySelectorAll('nav button').forEach(b => press(b, b.dataset.tab === tab));
+  tab === 'ings' ? drawIngs() : drawRecs();
+  scrollTo(0, 0);
+}
+const dark = matchMedia('(prefers-color-scheme:dark)');
+function theme(){
+  const d = S.theme === 'dark' || S.theme === 'auto' && dark.matches;
+  document.documentElement.dataset.theme = d ? 'dark' : 'light';
+  $('meta[name=theme-color]').content = d ? '#17132a' : '#f5f1fb';
+  $('#themes').replaceChildren(...THEMES.map(t => { const b = press(el('button', {textContent:t[0].toUpperCase() + t.slice(1)}), S.theme === t);
+    b.onclick = () => { S.theme = t; save(); theme(); $('#themes [aria-pressed=true]').focus(); }; return b; }));
+}
+dark.onchange = theme;
+let timer;
+function toast(text, undo){
+  const t = $('#toast'), b = t.lastElementChild;
+  t.firstElementChild.textContent = text; b.hidden = !undo; t.hidden = false;
+  b.onclick = () => { undo(); save(); t.hidden = true; theme(); show(S.tab); };
+  clearTimeout(timer); timer = setTimeout(() => { t.hidden = true; }, 7000);
+}
+$('#clear').onclick = () => { const old = S.have; S.have = new Set(); save(); drawIngs(); toast('All ingredients unticked', () => { S.have = old; }); };
+$('#ingQ').oninput = drawIngs; $('#recQ').oninput = drawRecs;
+$('#sort').onchange = e => { S.sort = e.target.value; save(); drawRecs(); };
+document.querySelectorAll('nav button').forEach(b => { b.onclick = () => show(b.dataset.tab); });
+$('#menuBtn').onclick = () => $('#menu').showModal();
+$('#close').onclick = () => $('#menu').close();
+$('#export').onclick = () => {
+  const a = el('a', {href:URL.createObjectURL(new Blob([JSON.stringify(dump(), null, 2)], {type:'application/json'})), download:'valley-kitchen-backup.json'});
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+};
+$('#import').onclick = () => $('#file').click();
+$('#file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  $('#menu').close();
+  try {
+    const o = JSON.parse(await f.text());
+    if (!o || o.app !== 'valley-kitchen') throw 0;
+    const old = S; S = clean(o); save(); theme(); show(S.tab);
+    toast('Backup restored', () => { S = old; });
+  } catch { toast('That is not a Valley Kitchen backup'); }
+};
+theme(); drawFilters(); show(S.tab);
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(err => console.error('Service worker registration failed', err)));
+</script>
+</body>
+</html>
